@@ -12,7 +12,9 @@ class ShopController extends Controller
 {
     public function index()
     {
-        return view('catalog', ['products' => DB::table('products')->latest('id')->paginate(24)]);
+        $home = DB::table('pages')->where('slug', 'home')->value('published');
+
+        return view('catalog', ['home' => $home ? json_decode($home) : null, 'products' => DB::table('products')->latest('id')->paginate(24)]);
     }
 
     public function product(string $slug)

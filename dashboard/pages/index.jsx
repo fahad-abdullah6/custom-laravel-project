@@ -33,7 +33,7 @@ export default function Dashboard() {
 
   return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/shop.css"/></Head>
     <header><a href="/">স্টোর দেখুন</a>{data && <form method="post" action="/logout"><input type="hidden" name="_token" value={data.csrf}/><button>লগআউট</button></form>}</header>
-    <main><h1>স্টোর ড্যাশবোর্ড</h1><p role="status">{message || (!data && 'লোড হচ্ছে…')}</p>
+    <main><h1>স্টোর ড্যাশবোর্ড</h1><a href="/dashboard/editor/">পেজ এডিটর</a><p role="status">{message || (!data && 'লোড হচ্ছে…')}</p>
     {data && <><div className="grid"><article>প্রকাশিত পণ্য<h2>{data.products}</h2></article><article>মোট অর্ডার<h2>{data.order_count}</h2></article></div>
     <section><form onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
     <label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>

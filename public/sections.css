@@ -1,0 +1,2 @@
+section[class^="variant-"]{padding:clamp(1rem,4vw,3rem);border-radius:1rem;overflow-wrap:anywhere}
+.variant-1{background:#d9eadf}.variant-2{text-align:center;background:#203e37;color:white}.variant-3{border-left:.5rem solid #c36c40;background:#faf1e8}.variant-4{text-align:right;background:#e2e9f2}.variant-5{border-block:2px solid #835370;background:#f6edf2}
