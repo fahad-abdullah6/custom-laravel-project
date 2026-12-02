@@ -36,7 +36,14 @@ class ShopController extends Controller
 
     public function product(string $slug)
     {
-        return view('product', ['product' => DB::table('products')->where('slug', $slug)->firstOrFail()]);
+        $product = DB::table('products')->where('slug', $slug)->firstOrFail();
+        $related = DB::table('products')->where('id', '!=', $product->id)
+            ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$product->category])
+            ->latest('id')->limit(4)->get();
+
+        $images = array_values(array_unique(array_filter([$product->image_url, ...json_decode($product->gallery ?? '[]', true)])));
+
+        return view('product', compact('product', 'related', 'images'));
     }
 
     public function order(Request $request, string $slug)
@@ -129,10 +136,12 @@ class ShopController extends Controller
     public function createProduct(Request $request)
     {
         $data = $request->validate([
+            'gallery' => 'sometimes|array|max:6', 'gallery.*' => 'required|url:https|max:2048',
             'category' => 'nullable|string|max:80', 'image_url' => 'nullable|url:https|max:2048',
             'name' => 'required|string|max:160', 'description' => 'nullable|string|max:5000',
             'price_paisa' => 'required|integer|min:1|max:1000000000', 'stock' => 'required|integer|min:0|max:10000000',
         ]);
+        $data['gallery'] = json_encode(array_values($data['gallery'] ?? []), JSON_THROW_ON_ERROR);
         $slug = (Str::slug($data['name']) ?: 'product').'-'.Str::uuid();
         DB::table('products')->insert($data + ['slug' => $slug, 'created_at' => now(), 'updated_at' => now()]);
 

@@ -1,3 +1,4 @@
+import ProductDetail from './ProductDetail';
 import AdminOverview from '../components/AdminOverview';
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -37,7 +38,7 @@ function Hero({value,shop}){
  return <section className={'hero '+value.variant}><div><span className="eyebrow">নিবাস কালেকশন</span><h1>{value.title}</h1><button onClick={shop}>পণ্য দেখুন <b>↗</b></button></div><img alt="নির্বাচিত কালেকশন" src={images[value.image]}/></section>
 }
 function App(){
- const [data,setData]=useState(read),[view,setView]=useState(() => (location.hash === '#admin' || location.pathname.endsWith('/nibas-admin.html')) ? 'admin' : 'store'),[selected,setSelected]=useState(1),[draft,setDraft]=useState(data.hero),[narrow,setNarrow]=useState(false),[msg,setMsg]=useState('');
+ const [data,setData]=useState(read),[view,setView]=useState(() => (location.hash === '#admin' || location.pathname.endsWith('/nibas-admin.html')) ? 'admin' : (location.hash === '#product' || location.pathname.endsWith('/nibas-product.html') ? 'detail' : 'store')),[selected,setSelected]=useState(1),[draft,setDraft]=useState(data.hero),[narrow,setNarrow]=useState(false),[msg,setMsg]=useState('');
  const isAdmin=['admin','new','editor'].includes(view);
  const product=data.products.find(p=>p.id===selected);
  function go(to){setView(to);setMsg('');window.scrollTo(0,0);}
@@ -73,7 +74,7 @@ function App(){
  return <><div className="toolbar"><span>ইন্টারঅ্যাকটিভ ডেমো · এই ব্রাউজারে সংরক্ষিত</span><nav aria-label="প্রিভিউ"><button aria-pressed={!isAdmin} onClick={()=>go('store')}>স্টোরফ্রন্ট</button><button aria-pressed={isAdmin} onClick={()=>go('admin')}>ড্যাশবোর্ড</button></nav></div>
  <header><button className="brand" onClick={()=>go('store')}><i>n.</i> NIBAS</button><span>{isAdmin?'স্টোর ম্যানেজমেন্ট':'আসবাব ও আলো'}</span></header>
  <main>{msg&&<p role="status" className="notice">{msg}</p>}
- {view==='detail'&&<><button className="back" onClick={()=>go('store')}>← পণ্যসমূহ</button><div className="detail"><img src={images[product.image]} alt={product.name}/><form onSubmit={order}><small>{product.category}</small><h1>{product.name}</h1><h2>{money(product.price)}</h2><p>স্টক · {num(product.stock)}টি</p><label>পরিমাণ<input name="quantity" type="number" min="1" max={product.stock} defaultValue="1" required/></label><button disabled={!product.stock}>ডেমো COD অর্ডার দিন</button></form></div></>}
+ {view==='detail'&&<ProductDetail key={product.id} product={product} products={data.products} images={images} onBack={()=>go('store')} onOrder={order} onOpen={id=>{setSelected(id);window.scrollTo(0,0);}}/>}
  {view==='receipt'&&<article><small>অর্ডার #{data.orders[0].id}</small><h1>অর্ডার গ্রহণ করা হয়েছে</h1><p>{data.orders[0].name} · {money(data.orders[0].total)}</p><button onClick={()=>go('admin')}>ড্যাশবোর্ডে অর্ডার দেখুন →</button></article>}
  {isAdmin&&<><nav className="subnav">{[['admin','সারসংক্ষেপ'],['new','পণ্য যোগ'],['editor','পেজ এডিটর']].map(([k,t])=><button key={k} aria-pressed={view===k} onClick={()=>go(k)}>{t}</button>)}</nav>
  {view==='new'&&<form className="panel" onSubmit={add}><h1>পণ্য যোগ করুন</h1><label>পণ্যের নাম<input name="name" required maxLength="160"/></label><div className="pair"><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" max="10000000" required/></label><label>স্টক<input name="stock" type="number" min="0" max="1000000" required/></label></div><label>ক্যাটাগরি<select name="category"><option>আসবাব</option><option>আলো</option></select></label><label>নমুনা ছবি<select name="image"><option value="0">চেয়ার</option><option value="1">ল্যাম্প</option><option value="2">লণ্ঠন</option></select></label><button>পণ্য প্রকাশ করুন</button></form>}
