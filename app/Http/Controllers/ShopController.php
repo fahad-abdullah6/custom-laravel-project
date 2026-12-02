@@ -29,7 +29,12 @@ class ShopController extends Controller
             'customer' => 'required|string|max:120',
             'phone' => 'required|regex:/^(?:\\+?88)?01[3-9][0-9]{8}$/',
             'address' => 'required|string|max:1000',
+            'payment_method' => 'sometimes|required|in:cod,online',
+            'email' => 'nullable|required_if:payment_method,online|email|max:200',
+            'city' => 'nullable|required_if:payment_method,online|string|max:100',
         ]);
+        $online = ($data['payment_method'] ?? 'cod') === 'online';
+        abort_if($online && (! config('commerce.ssl_store') || ! config('commerce.ssl_password')), 503);
         $reference = DB::transaction(function () use ($data, $slug) {
             $product = DB::table('products')->where('slug', $slug)->lockForUpdate()->firstOrFail();
             $updated = DB::table('products')->where('id', $product->id)
@@ -47,7 +52,8 @@ class ShopController extends Controller
             return $reference;
         }, 3);
 
-        return back()->with('message', 'অর্ডার গ্রহণ করা হয়েছে। রেফারেন্স '.$reference);
+        return back()->with('message', 'অর্ডার গ্রহণ করা হয়েছে। রেফারেন্স '.$reference)
+            ->with('payment_reference', $online ? $reference : null);
     }
 
     public function login(Request $request)
