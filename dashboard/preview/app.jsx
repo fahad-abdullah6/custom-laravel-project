@@ -5,12 +5,19 @@ import chair from '../../preview/chair.jpg';
 import lamp from '../../preview/lamp.jpg';
 import lantern from '../../preview/lantern.jpg';
 
-const images=[chair,lamp,lantern];
+import Market from './Market';
+import shoe from '../../public/market/shoe.jpg';
+import audio from '../../public/market/audio.jpg';
+import bottle from '../../public/market/bottle.jpg';
+const images=[chair,lamp,lantern,shoe,audio,bottle];
 const initial={
  products:[
   {id:1,name:'ভেলভেট লাউঞ্জ চেয়ার',category:'আসবাব',price:18500,stock:8,image:0},
   {id:2,name:'ইরিডিসেন্ট টেবিল ল্যাম্প',category:'আলো',price:4200,stock:12,image:1},
-  {id:3,name:'ক্লাসিক লণ্ঠন',category:'আলো',price:2450,stock:6,image:2}
+  {id:3,name:'ক্লাসিক লণ্ঠন',category:'আলো',price:2450,stock:6,image:2},
+  {id:4,name:'ক্যানভাস স্নিকার',category:'ফ্যাশন',price:3200,stock:10,image:3},
+  {id:5,name:'পোর্টেবল স্টেরিও',category:'ইলেকট্রনিকস',price:6900,stock:4,image:4},
+  {id:6,name:'স্পোর্টস বোতল',category:'স্পোর্টস',price:890,stock:15,image:5}
  ],orders:[],hero:{title:'ঘরের প্রিয় কোণ',variant:'split',image:0}
 };
 const key='nibas.store.preview.v1';
@@ -30,7 +37,7 @@ function Hero({value,shop}){
  return <section className={'hero '+value.variant}><div><span className="eyebrow">নিবাস কালেকশন</span><h1>{value.title}</h1><button onClick={shop}>পণ্য দেখুন <b>↗</b></button></div><img alt="নির্বাচিত কালেকশন" src={images[value.image]}/></section>
 }
 function App(){
- const [data,setData]=useState(read),[view,setView]=useState(() => (location.hash === '#admin' || location.pathname.endsWith('/nibas-admin.html')) ? 'admin' : 'store'),[selected,setSelected]=useState(1),[filter,setFilter]=useState('সব'),[draft,setDraft]=useState(data.hero),[narrow,setNarrow]=useState(false),[msg,setMsg]=useState('');
+ const [data,setData]=useState(read),[view,setView]=useState(() => (location.hash === '#admin' || location.pathname.endsWith('/nibas-admin.html')) ? 'admin' : 'store'),[selected,setSelected]=useState(1),[draft,setDraft]=useState(data.hero),[narrow,setNarrow]=useState(false),[msg,setMsg]=useState('');
  const isAdmin=['admin','new','editor'].includes(view);
  const product=data.products.find(p=>p.id===selected);
  function go(to){setView(to);setMsg('');window.scrollTo(0,0);}
@@ -62,10 +69,10 @@ function App(){
    <article id="admin-inventory"><h2>পণ্য ও স্টক</h2>{data.products.map(p=><div className="line" key={p.id}><span>{p.name}</span><b>{num(p.stock)}টি</b></div>)}</article></div>
   </AdminOverview>;
  }
+ if(view==='store')return <Market data={data} images={images} admin={()=>go('admin')} save={persist} open={id=>{setSelected(id);go('detail');}}/>;
  return <><div className="toolbar"><span>ইন্টারঅ্যাকটিভ ডেমো · এই ব্রাউজারে সংরক্ষিত</span><nav aria-label="প্রিভিউ"><button aria-pressed={!isAdmin} onClick={()=>go('store')}>স্টোরফ্রন্ট</button><button aria-pressed={isAdmin} onClick={()=>go('admin')}>ড্যাশবোর্ড</button></nav></div>
  <header><button className="brand" onClick={()=>go('store')}><i>n.</i> NIBAS</button><span>{isAdmin?'স্টোর ম্যানেজমেন্ট':'আসবাব ও আলো'}</span></header>
  <main>{msg&&<p role="status" className="notice">{msg}</p>}
- {view==='store'&&<><Hero value={data.hero} shop={catalog}/><section id="catalog"><div className="row"><h2>আমাদের পণ্য</h2><div>{['সব','আসবাব','আলো'].map(f=><button className={'pill '+(filter===f?'active':'')} key={f} onClick={()=>setFilter(f)}>{f}</button>)}</div></div><div className="grid">{data.products.filter(p=>filter==='সব'||p.category===filter).map(p=><button className="card" key={p.id} onClick={()=>{setSelected(p.id);go('detail');}}><img src={images[p.image]} alt={p.name}/><small>{p.category}</small><strong>{p.name}</strong><span>{money(p.price)} <b>↗</b></span></button>)}</div></section></>}
  {view==='detail'&&<><button className="back" onClick={()=>go('store')}>← পণ্যসমূহ</button><div className="detail"><img src={images[product.image]} alt={product.name}/><form onSubmit={order}><small>{product.category}</small><h1>{product.name}</h1><h2>{money(product.price)}</h2><p>স্টক · {num(product.stock)}টি</p><label>পরিমাণ<input name="quantity" type="number" min="1" max={product.stock} defaultValue="1" required/></label><button disabled={!product.stock}>ডেমো COD অর্ডার দিন</button></form></div></>}
  {view==='receipt'&&<article><small>অর্ডার #{data.orders[0].id}</small><h1>অর্ডার গ্রহণ করা হয়েছে</h1><p>{data.orders[0].name} · {money(data.orders[0].total)}</p><button onClick={()=>go('admin')}>ড্যাশবোর্ডে অর্ডার দেখুন →</button></article>}
  {isAdmin&&<><nav className="subnav">{[['admin','সারসংক্ষেপ'],['new','পণ্য যোগ'],['editor','পেজ এডিটর']].map(([k,t])=><button key={k} aria-pressed={view===k} onClick={()=>go(k)}>{t}</button>)}</nav>

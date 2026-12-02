@@ -10,11 +10,28 @@ use Illuminate\Validation\ValidationException;
 
 class ShopController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $home = DB::table('pages')->where('slug', 'home')->value('published');
 
-        return view('catalog', ['home' => $home ? json_decode($home) : null, 'products' => DB::table('products')->latest('id')->paginate(24)]);
+        $filters = $request->validate(['q' => 'nullable|string|max:160', 'category' => 'nullable|string|max:80']);
+        $products = DB::table('products');
+        if (filled($filters['q'] ?? null)) {
+            $products->where('name', 'like', '%'.$filters['q'].'%');
+        }
+        if (filled($filters['category'] ?? null)) {
+            $products->where('category', $filters['category']);
+        }
+        $sales = DB::table('orders')->selectRaw('product_id, SUM(quantity) as units')
+            ->where('status', '!=', 'cancelled')->groupBy('product_id');
+
+        return view('catalog', [
+            'home' => $home ? json_decode($home) : null,
+            'products' => $products->latest('id')->paginate(20)->withQueryString(),
+            'categories' => DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'popular' => DB::table('products')->joinSub($sales, 'sales', 'products.id', '=', 'sales.product_id')
+                ->orderByDesc('units')->limit(5)->get(['products.*']),
+        ]);
     }
 
     public function product(string $slug)
@@ -112,6 +129,7 @@ class ShopController extends Controller
     public function createProduct(Request $request)
     {
         $data = $request->validate([
+            'category' => 'nullable|string|max:80', 'image_url' => 'nullable|url:https|max:2048',
             'name' => 'required|string|max:160', 'description' => 'nullable|string|max:5000',
             'price_paisa' => 'required|integer|min:1|max:1000000000', 'stock' => 'required|integer|min:0|max:10000000',
         ]);
