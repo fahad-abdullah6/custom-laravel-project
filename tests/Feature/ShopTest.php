@@ -28,5 +28,9 @@ class ShopTest extends TestCase
         $this->assertDatabaseHas('products', ['stock' => 0]);
         $this->post('/products/'.$slug.'/order', $details)->assertSessionHasErrors('quantity');
         $this->assertDatabaseCount('orders', 1);
+        $this->actingAs(User::firstOrFail())->getJson('/admin/data')->assertOk()
+            ->assertJsonPath('stats.total', 1)->assertJsonPath('stats.value', 155)
+            ->assertJsonPath('stats.low', 1)->assertJsonPath('stats.pending', 1)
+            ->assertJsonPath('stats.days.6.count', 1)->assertJsonCount(7, 'stats.days');
     }
 }

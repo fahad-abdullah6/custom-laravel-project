@@ -78,9 +78,32 @@ class ShopController extends Controller
 
     public function dashboard()
     {
+        $products = DB::table('products')->count();
+        $total = DB::table('orders')->count();
+        $statuses = DB::table('orders')->selectRaw('status, COUNT(*) as amount')->groupBy('status')->pluck('amount', 'status');
+        $start = now()->startOfDay()->subDays(6);
+        $daily = DB::table('orders')->where('created_at', '>=', $start)
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as orders, SUM(quantity * unit_price_paisa) as paisa')
+            ->groupByRaw('DATE(created_at)')->get()->keyBy('day');
+        $days = [];
+        for ($i = 0; $i < 7; $i++) {
+            $day = $start->copy()->addDays($i)->toDateString();
+            $row = $daily->get($day);
+            $days[] = ['day' => $day, 'count' => (int) ($row->orders ?? 0), 'value' => ($row->paisa ?? 0) / 100];
+        }
+
         return response()->json([
-            'products' => DB::table('products')->count(),
-            'order_count' => DB::table('orders')->count(),
+            'products' => $products,
+            'order_count' => $total,
+            'inventory' => DB::table('products')->orderBy('stock')->orderBy('id')->limit(20)->get(['id', 'name', 'stock']),
+            'stats' => [
+                'products' => $products, 'total' => $total, 'days' => $days,
+                'value' => DB::table('orders')->sum(DB::raw('quantity * unit_price_paisa')) / 100,
+                'low' => DB::table('products')->where('stock', '<=', 3)->count(),
+                'confirmed' => (int) ($statuses['confirmed'] ?? 0), 'pending' => (int) ($statuses['pending'] ?? 0),
+                'cancelled' => (int) ($statuses['cancelled'] ?? 0),
+                'booked' => DB::table('orders')->where('booking_status', 'booked')->count(),
+            ],
             'orders' => DB::table('orders')->latest('id')->paginate(20),
             'csrf' => csrf_token(),
         ])->header('Cache-Control', 'private, no-store');
