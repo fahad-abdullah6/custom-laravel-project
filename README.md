@@ -1,5 +1,9 @@
 # Self-hosted storefront
 
+## Interactive UI preview
+
+Download [preview/index.html](preview/index.html) using GitHub's **Download raw file** action and open it in a browser, or serve the preview directory with a static web server. The Bengali storefront, admin dashboard and Hero editor share sample products and COD orders through this browser's local storage. The preview uses no credentials and sends no orders to a merchant. To rebuild the standalone file, run `npm ci` and `node preview/build.mjs` from `dashboard/`. Source image credits are included in the preview footer.
+
 Laravel 12 serves the catalog, COD checkout and authenticated store APIs. The React dashboard is exported by Next.js. Serve the project at the domain root with the web document root set to public/.
 
 ## Local installation
