@@ -8,7 +8,7 @@
   max-width: 1180px;
   margin: auto;
   color: var(--ink);
-  font-family: Inter, "Noto Sans Bengali", system-ui, sans-serif;
+  font-family: var(--ui-font, system-ui, sans-serif);
   line-height: 1.65;
 }
 .pdp :is(button,input,textarea,select) { font-family: inherit; }

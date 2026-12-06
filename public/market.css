@@ -16,3 +16,29 @@
 @media(max-width:850px){.mk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-benefits{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.mk-head{flex-wrap:wrap;gap:8px}.mk-brand{margin-right:auto}.mk-search{order:2;flex-basis:100%}.mk-promos{grid-template-columns:1fr}.mk-hero{min-height:200px}.mk-side{height:105px}.mk-side img{object-position:50% 38%}.mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-benefits>div{padding:9px;font-size:13px}.mk-nav{gap:5px}}
 body:has(.mk-inner)>header{display:none}main:has(>.market){padding:0;max-width:none}.mk-inner{width:min(1300px,94%);margin:auto}.market .mk-brand{text-decoration:none}.market .mk-search{flex-direction:row}.mk-footer a{color:inherit}
+
+.market { background:#f8f8f3; }
+.market .mk-head { gap:clamp(10px,2vw,32px); }
+.mk-brand { font-size:clamp(31px,3.3vw,46px); }
+.mk-search:focus-within { outline:2px solid #45765b; outline-offset:2px; }
+.market .mk-hero { background:#163f34; color:#fffaeb; }
+.mk-hero > div { padding:clamp(20px,3.5vw,56px); }
+.market .mk-hero small { color:#dcddb7; font-weight:600; }
+.market .mk-hero :is(button,a) { background:#f5e7ae; color:#223b2e; font-weight:650; padding:10px 20px; }
+.mk-benefits { border-block:1px solid #dbe0d5; padding-block:6px; }
+.mk-benefits > div { background:transparent; border:0; border-radius:0; font-size:14px; }
+.market .mk-grid article { border-radius:14px; padding:12px; gap:8px; }
+.market .mk-grid h3 { font-size:clamp(16px,1.2vw,19px); }
+.market .mk-grid strong { color:#a2401e; }
+.market .mk-buy { margin-block-start:auto; }
+.market :is(a,button,input):focus-visible { outline:3px solid #ba5928; outline-offset:3px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .mk-grid article, .mk-photo img { transition:transform .18s ease,box-shadow .18s ease; }
+  .mk-grid article:hover { transform:translateY(-2px); box-shadow:0 8px 24px #163f3411; }
+  .mk-photo:hover img { transform:scale(1.035); }
+}
+@media(max-width:600px) {
+  .market .mk-hero > div { padding:16px; }
+  .market .mk-hero h1 { font-size:clamp(26px,7vw,39px); }
+  .market .mk-hero :is(button,a) { padding:8px 11px; }
+}

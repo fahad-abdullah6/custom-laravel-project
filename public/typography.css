@@ -1,0 +1,22 @@
+@font-face {
+  font-family: "Nibas Bengali";
+  src: url('/fonts/noto-bengali.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0980-09FF,U+0964-0965,U+200C-200D,U+25CC;
+}
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root { --ui-font: Inter, "Nibas Bengali", system-ui, sans-serif; }
+body, .market, .ops, .pdp, .market .mk-brand, .ops .ops-heading h1 {
+  font-family: var(--ui-font);
+}
+:where(button, input, select, textarea) { font-family: inherit; }
+.market h1, .market h2, .pdp h1 { text-wrap: balance; }
+.market h1, .pdp h1 { line-height: 1.38; font-weight: 720; }
+.market h2, .market h3 { line-height: 1.5; font-weight: 650; }
+.market .mk-grid strong, .pdp .pd-price { font-variant-numeric: tabular-nums; }

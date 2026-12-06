@@ -40,7 +40,7 @@ export default function Dashboard() {
     if(key==='new') document.querySelector('#product-form input')?.focus();
   }
   const logout=<form method="post" action="/logout"><input type="hidden" name="_token" value={data.csrf}/><button>লগআউট</button></form>;
-  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/shop.css"/><link rel="stylesheet" href="/admin-ui.css"/></Head>
+  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/shop.css"/><link rel="stylesheet" href="/admin-ui.css"/><link rel="stylesheet" href="/typography.css"/></Head>
    <AdminOverview stats={data.stats} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
     <section id="admin-inventory"><h2>পণ্য ও স্টক</h2>{data.inventory.map(p=><p key={p.id}>{p.name} · {p.stock}</p>)}</section>
     <section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>

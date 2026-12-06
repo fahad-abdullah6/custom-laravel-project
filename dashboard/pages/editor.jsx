@@ -40,7 +40,7 @@ export default function Editor() {
       setFeedback(publish?'প্রকাশিত হয়েছে।':'খসড়া সংরক্ষিত হয়েছে।');
     } catch(e){setFeedback(e.message);} finally{setBusy(false);}
   }
-  return <main><Head><title>পেজ এডিটর</title><link rel="stylesheet" href="/shop.css"/></Head><a href="/admin">ড্যাশবোর্ড</a><h1>পেজ এডিটর</h1>
+  return <main><Head><title>পেজ এডিটর</title><link rel="stylesheet" href="/shop.css"/><link rel="stylesheet" href="/typography.css"/></Head><a href="/admin">ড্যাশবোর্ড</a><h1>পেজ এডিটর</h1>
     <label>পেজ URL<input value={slug} onChange={e=>setSlug(e.target.value)}/></label><button disabled={busy} onClick={()=>load(slug)}>পেজ খুলুন বা তৈরি করুন</button>
     <p role="status">{feedback}</p>{active && <fieldset disabled={busy}><legend>{active}</legend>
     <label>শিরোনাম<input value={page.title} onChange={e=>setPage({...page,title:e.target.value})}/></label>
