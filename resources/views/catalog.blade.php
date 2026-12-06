@@ -9,8 +9,17 @@
 <div class="mk-inner">
 @unless(request()->filled('q') || request()->filled('category'))
 @if($home) @include('sections',['page'=>$home]) @else
-<div class="mk-promos"><div class="mk-hero"><div><h1>ঘরের প্রিয় কোণ</h1><a href="#catalog">কালেকশন দেখুন ↗</a></div><img src="/market/seat.jpg" alt="ভেলভেট চেয়ার"></div>
-<a class="mk-side" href="#catalog"><img src="/market/light.jpg" alt="টেবিল ল্যাম্প"><span>নতুন কালেকশন ↗</span></a></div>@endif
+@php
+$lightingUrl = $categories->contains('আলো') ? url('/').'?'.http_build_query(['category'=>'আলো']).'#catalog' : '#catalog';
+$slides = [
+    ['image'=>'/market/nibas-interior.webp','title'=>'ঘরের প্রিয় কোণ','caption'=>'THE HOME EDIT','label'=>'ঘর','href'=>'#catalog','alt'=>'ঘরের কালেকশন'],
+    ['image'=>'/market/nibas-light.webp','title'=>'সন্ধ্যার নরম আলো','caption'=>'THE LIGHT EDIT','label'=>'আলো','href'=>$lightingUrl,'alt'=>'আলোকসজ্জার কালেকশন'],
+];
+@endphp
+<div class="mk-promos"><div data-collection-slides="{{ json_encode($slides, JSON_UNESCAPED_UNICODE) }}">
+<div class="mk-hero campaign"><div><small>THE HOME EDIT</small><h1>ঘরের প্রিয় কোণ</h1><a href="#catalog">কালেকশন দেখুন ↗</a></div><img src="/market/nibas-interior.webp" alt="ভেলভেট চেয়ার"></div>
+</div><script defer src="/collection-hero.js"></script>
+<a class="mk-side lighting" href="{{ $categories->contains('আলো') ? url('/').'?'.http_build_query(['category'=>'আলো']).'#catalog' : '#catalog' }}"><img src="/market/nibas-light.webp" alt="টেবিল ল্যাম্প"><span><small>COLLECTION</small>{{ $categories->contains('আলো') ? 'আলোর কালেকশন' : 'নতুন কালেকশন' }}</span><i aria-hidden="true">↗</i></a></div>@endif
 <div class="mk-benefits"><div>ক্যাশ অন ডেলিভারি</div><div>স্টক দেখে কেনাকাটা</div><div>টাকায় মূল্য</div><div>অর্ডার রেফারেন্স</div></div>
 @if($categories->isNotEmpty())<section class="mk-categories"><h2>ক্যাটাগরি বেছে নিন</h2><div>@foreach($categories as $category)<a href="{{ url('/').'?'.http_build_query(['category'=>$category]) }}#catalog">{{ $category }}</a>@endforeach</div></section>@endif
 @endunless

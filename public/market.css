@@ -42,3 +42,45 @@ body:has(.mk-inner)>header{display:none}main:has(>.market){padding:0;max-width:n
   .market .mk-hero h1 { font-size:clamp(26px,7vw,39px); }
   .market .mk-hero :is(button,a) { padding:8px 11px; }
 }
+
+/* Campaign artwork fills the canvas; the copy sits in the photograph's shadow. */
+.mk-promos { gap:clamp(10px,1.4vw,22px); grid-template-columns:minmax(0,2.55fr) minmax(0,1fr); }
+.mk-hero.campaign { display:grid; position:relative; isolation:isolate; grid-template-columns:1fr; min-height:0; aspect-ratio:2.12; border-radius:16px; }
+.mk-hero.campaign img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:cover; z-index:-2; }
+.mk-hero.campaign::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#101b12a6,transparent 67%); }
+.mk-hero.campaign>div { width:57%; align-self:center; padding:clamp(18px,3vw,52px); }
+.mk-hero.campaign small,.lighting small { display:block; color:#fff2d1; font:600 11px/1.4 Inter,sans-serif; letter-spacing:.16em; }
+.mk-hero.campaign h1 { margin:.25em 0 .42em; color:#fffaf0; font-size:clamp(32px,4.6vw,74px); line-height:1.22; }
+.mk-hero.campaign :is(button,a) { color:#183024; background:#fff9e8; border:0; border-radius:7px; }
+.mk-side.lighting { text-decoration:none; color:#fff9ed; border-radius:16px; }
+.mk-side.lighting img { max-height:none;object-position:center; }
+.mk-side.lighting span { inset:0 0 auto; padding:clamp(16px,2vw,32px); display:block; background:linear-gradient(#5e26098c,transparent); font-size:clamp(21px,2.1vw,34px);font-weight:650;line-height:1.45; }
+.lighting small { margin-bottom:6px; }
+.lighting i { position:absolute;bottom:18px;right:18px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#fff8ee;color:#753510;font-style:normal; }
+.market .mk-categories>div { gap:10px; }
+.market .mk-categories :is(a,button) { display:flex;align-items:center;justify-content:center;gap:14px;min-height:64px;background:#fff;padding:8px 14px; }
+.market .mk-categories img { width:52px;height:52px;border-radius:50%; }
+@media(max-width:700px){
+  .mk-promos {grid-template-columns:1fr}
+  .mk-hero.campaign {aspect-ratio:1.6}
+  .mk-hero.campaign h1 {font-size:clamp(30px,8vw,48px)}
+  .mk-side.lighting {height:125px}
+  .mk-side.lighting img {width:56%;inset:0 0 0 auto;object-position:50% 64%}
+  .mk-side.lighting {background:#a44a1c}
+  .mk-side.lighting span {width:50%;background:none}
+  .lighting i {width:29px;height:29px;right:10px;bottom:10px}
+  .market .mk-categories :is(a,button) {flex-direction:column;gap:4px;min-width:94px}
+}
+.mk-promos>[data-collection-slides] {min-width:0}
+.mk-hero.interactive .campaign-copy {padding-bottom:clamp(46px,5vw,75px)}
+.campaign-selector {position:absolute;bottom:16px;left:clamp(18px,3vw,52px);display:flex;gap:5px;padding:3px;background:#13241ee6;border-radius:24px}
+.mk-hero.campaign .campaign-selector button {background:none;color:#fff8e9;border-radius:22px;padding:4px 14px;min-height:34px;font-size:14px}
+.mk-hero.campaign .campaign-selector button[aria-pressed=true] {background:#fff5df;color:#233a2d}
+.mk-hero.collection-1 {background:#924019}
+.mk-hero.collection-1 img {width:64%;left:auto;right:0;object-position:50% 60%}
+.mk-hero.collection-1::before {background:linear-gradient(90deg,#773013 26%,transparent 72%)}
+@media(prefers-reduced-motion:no-preference) {
+  .mk-hero.interactive img {animation:campaign-appear .25s ease-out}
+  @keyframes campaign-appear {from{opacity:.8}to{opacity:1}}
+}
+@media(max-width:700px){.campaign-selector{left:15px;bottom:9px}.mk-hero.interactive .campaign-copy{padding-bottom:48px}}

@@ -1,6 +1,9 @@
 import React,{useState} from 'react';
 import {Search,Heart,LayoutDashboard,ArrowUpRight,Banknote,Box,ClipboardList} from 'lucide-react';
 
+import CollectionHero from '../components/CollectionHero';
+import lightingCampaign from '../../public/market/nibas-light.webp';
+
 export default function Market({data,images,open,admin,save}){
  const [query,setQuery]=useState(''),[category,setCategory]=useState('সব'),[savedOnly,setSavedOnly]=useState(false);
  const saved=data.favourites||[];
@@ -15,7 +18,10 @@ export default function Market({data,images,open,admin,save}){
  }
  return <div className="market"><div className="mk-head"><b className="mk-brand">Nibas<span>.</span></b><label className="mk-search"><Search size={19}/><input aria-label="পণ্য খুঁজুন" placeholder="কোন পণ্যটি খুঁজছেন?" value={query} onChange={e=>setQuery(e.target.value)}/></label><button onClick={()=>browse('সব',true)}><Heart/> পছন্দ</button><button onClick={admin}><LayoutDashboard/> ড্যাশবোর্ড</button></div>
  <nav className="mk-nav"><button onClick={()=>browse()}>সব পণ্য</button>{categories.map(c=><button key={c} onClick={()=>browse(c)}>{c}</button>)}</nav>
- <main>{!filtered&&<><div className="mk-promos"><div className={'mk-hero '+data.hero.variant}><div><small>NIBAS COLLECTION</small><h1>{data.hero.title}</h1><button onClick={()=>browse()}>কালেকশন দেখুন ↗</button></div><img src={images[data.hero.image]} alt="নির্বাচিত কালেকশন"/></div><button className="mk-side" onClick={()=>browse('আলো')}><img src={images[1]} alt="টেবিল ল্যাম্প"/><span>আলোর কালেকশন <ArrowUpRight/></span></button></div>
+ <main>{!filtered&&<><div className="mk-promos">{data.hero.variant==='campaign' ? <CollectionHero slides={[
+   {image:images[data.hero.image],title:data.hero.title,caption:'THE HOME EDIT',label:'ঘর',category:'সব',href:'#catalog',alt:'ঘরের কালেকশন'},
+   {image:lightingCampaign,title:'সন্ধ্যার নরম আলো',caption:'THE LIGHT EDIT',label:'আলো',category:'আলো',href:'#catalog',alt:'আলোকসজ্জার কালেকশন'}
+ ]} onBrowse={browse}/> : <div className={'mk-hero '+data.hero.variant}><div><small>THE HOME EDIT</small><h1>{data.hero.title}</h1><button onClick={()=>browse()}>কালেকশন দেখুন ↗</button></div><img src={images[data.hero.image]} alt="নির্বাচিত কালেকশন"/></div>}<button className="mk-side lighting" onClick={()=>browse('আলো')}><img src={lightingCampaign} alt="কমলা দেয়ালের সামনে জ্বলন্ত টেবিল ল্যাম্প"/><span><small>LIGHTING</small>আলোর কালেকশন</span><i><ArrowUpRight/></i></button></div>
  <div className="mk-benefits">{[[Banknote,'ক্যাশ অন ডেলিভারি'],[Box,'স্টক দেখে কেনাকাটা'],[Heart,'পছন্দের তালিকা'],[ClipboardList,'অর্ডার রেফারেন্স']].map(([Icon,label])=><div key={label}><Icon size={20}/>{label}</div>)}</div>
  <section className="mk-categories"><h2>ক্যাটাগরি বেছে নিন</h2><div>{categories.map(c=><button key={c} onClick={()=>browse(c)}><img src={images[data.products.find(p=>p.category===c).image]} alt=""/>{c}</button>)}</div></section></>}
  {shelf('catalog',filtered?(savedOnly?'পছন্দের পণ্য':'সার্চ ও ক্যাটাগরির ফলাফল'):'আপনার জন্য',filtered?results:results.slice(0,5))}

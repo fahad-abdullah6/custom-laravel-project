@@ -10,7 +10,8 @@ import Market from './Market';
 import shoe from '../../public/market/shoe.jpg';
 import audio from '../../public/market/audio.jpg';
 import bottle from '../../public/market/bottle.jpg';
-const images=[chair,lamp,lantern,shoe,audio,bottle];
+import interiorCampaign from '../../public/market/nibas-interior.webp';
+const images=[chair,lamp,lantern,shoe,audio,bottle,interiorCampaign];
 const initial={
  products:[
   {id:1,name:'ভেলভেট লাউঞ্জ চেয়ার',category:'আসবাব',price:18500,stock:8,image:0},
@@ -19,7 +20,7 @@ const initial={
   {id:4,name:'ক্যানভাস স্নিকার',category:'ফ্যাশন',price:3200,stock:10,image:3},
   {id:5,name:'পোর্টেবল স্টেরিও',category:'ইলেকট্রনিকস',price:6900,stock:4,image:4},
   {id:6,name:'স্পোর্টস বোতল',category:'স্পোর্টস',price:890,stock:15,image:5}
- ],orders:[],hero:{title:'ঘরের প্রিয় কোণ',variant:'split',image:0}
+ ],orders:[],hero:{title:'ঘরের প্রিয় কোণ',variant:'campaign',image:6}
 };
 const key='nibas.store.preview.v1';
 const money=v=>'৳'+Number(v).toLocaleString('bn-BD',{maximumFractionDigits:2});
@@ -35,7 +36,7 @@ function read(){
  return {...initial,orders};
 }
 function Hero({value,shop}){
- return <section className={'hero '+value.variant}><div><span className="eyebrow">নিবাস কালেকশন</span><h1>{value.title}</h1><button onClick={shop}>পণ্য দেখুন <b>↗</b></button></div><img alt="নির্বাচিত কালেকশন" src={images[value.image]}/></section>
+ return <section className={value.variant==='campaign'?'mk-hero campaign':'hero '+value.variant}><div><span className="eyebrow">নিবাস কালেকশন</span><h1>{value.title}</h1><button onClick={shop}>পণ্য দেখুন <b>↗</b></button></div><img alt="নির্বাচিত কালেকশন" src={images[value.image]}/></section>
 }
 function App(){
  const [data,setData]=useState(read),[view,setView]=useState(() => (location.hash === '#admin' || location.pathname.endsWith('/nibas-admin.html')) ? 'admin' : (location.hash === '#product' || location.pathname.endsWith('/nibas-product.html') ? 'detail' : 'store')),[selected,setSelected]=useState(1),[draft,setDraft]=useState(data.hero),[narrow,setNarrow]=useState(false),[msg,setMsg]=useState('');
@@ -78,7 +79,7 @@ function App(){
  {view==='receipt'&&<article><small>অর্ডার #{data.orders[0].id}</small><h1>অর্ডার গ্রহণ করা হয়েছে</h1><p>{data.orders[0].name} · {money(data.orders[0].total)}</p><button onClick={()=>go('admin')}>ড্যাশবোর্ডে অর্ডার দেখুন →</button></article>}
  {isAdmin&&<><nav className="subnav">{[['admin','সারসংক্ষেপ'],['new','পণ্য যোগ'],['editor','পেজ এডিটর']].map(([k,t])=><button key={k} aria-pressed={view===k} onClick={()=>go(k)}>{t}</button>)}</nav>
  {view==='new'&&<form className="panel" onSubmit={add}><h1>পণ্য যোগ করুন</h1><label>পণ্যের নাম<input name="name" required maxLength="160"/></label><div className="pair"><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" max="10000000" required/></label><label>স্টক<input name="stock" type="number" min="0" max="1000000" required/></label></div><label>ক্যাটাগরি<select name="category"><option>আসবাব</option><option>আলো</option></select></label><label>নমুনা ছবি<select name="image"><option value="0">চেয়ার</option><option value="1">ল্যাম্প</option><option value="2">লণ্ঠন</option></select></label><button>পণ্য প্রকাশ করুন</button></form>}
- {view==='editor'&&<><h1>হোমপেজ এডিটর</h1><div className="editor"><article><label>Hero শিরোনাম<input maxLength="90" value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label><label>Hero ডিজাইন<select value={draft.variant} onChange={e=>setDraft({...draft,variant:e.target.value})}><option value="split">পাশাপাশি</option><option value="reverse">ছবি বামে</option><option value="stack">উপরে শিরোনাম</option></select></label><label>ছবি<select value={draft.image} onChange={e=>setDraft({...draft,image:Number(e.target.value)})}><option value="0">চেয়ার</option><option value="1">ল্যাম্প</option><option value="2">লণ্ঠন</option></select></label><button disabled={!draft.title.trim()} onClick={()=>{if(persist({...data,hero:draft}))setMsg('হোমপেজ প্রকাশিত হয়েছে।');}}>প্রকাশ করুন</button></article><div><button className="back" onClick={()=>setNarrow(!narrow)}>{narrow?'ডেস্কটপ':'মোবাইল'} প্রিভিউ</button><div className={narrow?'mobile-preview':''}><Hero value={draft} shop={()=>{go('store');setTimeout(catalog,0);}}/></div></div></div></>}</>}
+ {view==='editor'&&<><h1>হোমপেজ এডিটর</h1><div className="editor"><article><label>Hero শিরোনাম<input maxLength="90" value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label><label>Hero ডিজাইন<select value={draft.variant} onChange={e=>setDraft({...draft,variant:e.target.value})}><option value="campaign">পূর্ণ ব্যানার</option><option value="split">পাশাপাশি</option><option value="reverse">ছবি বামে</option><option value="stack">উপরে শিরোনাম</option></select></label><label>ছবি<select value={draft.image} onChange={e=>setDraft({...draft,image:Number(e.target.value)})}><option value="6">ঘরের কালেকশন</option><option value="0">চেয়ার</option><option value="1">ল্যাম্প</option><option value="2">লণ্ঠন</option></select></label><button disabled={!draft.title.trim()} onClick={()=>{if(persist({...data,hero:draft}))setMsg('হোমপেজ প্রকাশিত হয়েছে।');}}>প্রকাশ করুন</button></article><div><button className="back" onClick={()=>setNarrow(!narrow)}>{narrow?'ডেস্কটপ':'মোবাইল'} প্রিভিউ</button><div className={narrow?'mobile-preview':''}><Hero value={draft} shop={()=>{go('store');setTimeout(catalog,0);}}/></div></div></div></>}</>}
  </main><footer>NIBAS · স্টোর প্রিভিউ <details><summary>ছবির স্বীকৃতি</summary>Sheen Chair ও Iridescence Lamp © Wayfair, Eric Chadwick। Lantern © Microsoft। <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/IridescenceLamp">Lamp</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>। Chair ও Lantern CC0।</details></footer></>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
