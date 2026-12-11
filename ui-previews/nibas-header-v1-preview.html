@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header V1 · Classic + Nav — Pixel-Exact Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --header-bg: #ffffff;
+    --nav-bg: #071e1a;
+    --search-bg: #f3f4f6;
+    --brand-orange: #f5821f;
+    --brand-orange-hover: #e06d0c;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f8f9fa;
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+
+  /* =========================================================================
+     HEADER V1 · CLASSIC + NAV (Exact Reference Match)
+     ========================================================================= */
+  .hv1-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  .hv1-container {
+    width: min(1260px, calc(100% - 32px));
+    margin-inline: auto;
+  }
+
+  /* Top White Row */
+  .hv1-top {
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  /* Left Brand Logo (Exact Orange House Outline + Stacked 2-Line Wordmark) */
+  .hv1-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .hv1-logo-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .hv1-logo-words {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.04;
+    color: var(--brand-orange);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hv1-logo-words span:first-child { font-size: 18px; }
+  .hv1-logo-words span:last-child { font-size: 17px; letter-spacing: 0.01em; }
+
+  /* Center Soft-Gray Rounded-Rectangle Search Bar */
+  .hv1-search-form {
+    flex: 1;
+    max-width: 470px;
+    height: 44px;
+    background: var(--search-bg);
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px 0 16px;
+    transition: all 0.18s var(--ease);
+  }
+  .hv1-search-form:focus-within {
+    background: #ffffff;
+    border-color: var(--brand-orange);
+    box-shadow: 0 0 0 3px rgba(245, 130, 31, 0.12);
+  }
+  .hv1-search-form input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+  }
+  .hv1-search-form input::placeholder { color: #71717a; }
+  .hv1-search-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    background: transparent;
+    color: #18181b;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    transition: color 0.15s;
+  }
+  .hv1-search-btn:hover { color: var(--brand-orange); }
+
+  /* Right 5 Icon-Above-Label Actions */
+  .hv1-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .hv1-act {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: #18181b;
+    font-size: 12px;
+    font-weight: 500;
+    transition: color 0.16s var(--ease);
+  }
+  .hv1-act:hover { color: var(--brand-orange); }
+  .hv1-act-icon {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+  }
+  .hv1-act-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.65;
+  }
+  .hv1-cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -9px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--brand-orange);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    line-height: 1;
+  }
+
+  /* Bottom Deep Forest-Black Category Navigation Bar */
+  .hv1-nav {
+    background: var(--nav-bg);
+    color: #ffffff;
+  }
+  .hv1-nav-list {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    min-height: 46px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hv1-nav-list::-webkit-scrollbar { display: none; }
+
+  .hv1-nav-item {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .hv1-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 2px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #f3f4f6;
+    white-space: nowrap;
+    transition: color 0.16s var(--ease);
+  }
+  .hv1-nav-link:hover { color: #fdba74; }
+  .hv1-nav-link svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.78;
+    transition: transform 0.18s var(--ease);
+  }
+  .hv1-nav-item:hover .hv1-nav-link svg { transform: rotate(180deg); opacity: 1; }
+
+  /* Clean Dropdown Submenu on Hover */
+  .hv1-drop {
+    position: fixed;
+    display: none;
+    min-width: 200px;
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.16);
+    z-index: 60;
+  }
+  .hv1-drop.open { display: grid; gap: 2px; }
+  .hv1-drop a {
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .hv1-drop a:hover { background: #fff7ed; color: var(--brand-orange); }
+
+  /* More Drawer */
+  .hv1-scrim {
+    position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.42);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .hv1-scrim.open { opacity: 1; pointer-events: auto; }
+  .hv1-more-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 71;
+    width: min(320px, 88vw); background: #fff; padding: 20px;
+    transform: translateX(100%); transition: transform 0.26s var(--ease);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.16);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .hv1-more-drawer.open { transform: translateX(0); }
+  .hv1-more-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .hv1-more-link { padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .hv1-more-link:hover { background: #fff7ed; color: var(--brand-orange); }
+
+  /* Preview Context Area Below Header */
+  .preview-note {
+    max-width: 1260px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+  .note-box {
+    background: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .note-box strong { color: var(--ink); display: block; font-size: 16px; margin-bottom: 6px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
+    z-index: 90; background: #111827; color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 860px) {
+    .hv1-top { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 12px; }
+    .hv1-search-form { order: 3; flex-basis: 100%; max-width: none; }
+    .hv1-actions { gap: 14px; }
+    .hv1-nav-list { justify-content: flex-start; gap: 18px; }
+  }
+  @media (max-width: 520px) {
+    .hv1-act span.lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER V1 · CLASSIC + NAV -->
+<header class="hv1-wrap">
+  <div class="hv1-container hv1-top">
+    <!-- Left: Brand Logo -->
+    <a href="#" class="hv1-logo" onclick="showToast('হোমপেজ');return false;">
+      <div class="hv1-logo-icon" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
+          <path d="M20.2 5.4c1.1-.8 2.5-.8 3.6 0l13.2 9.7c.9.7 1.5 1.8 1.5 3v16.1c0 2.1-1.7 3.8-3.8 3.8H9.3c-2.1 0-3.8-1.7-3.8-3.8V18.1c0-1.2.6-2.3 1.5-3l13.2-9.7Z" stroke="#f5821f" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M22 31V19m0 5c-4.5 0-7-2.5-7-6.5 4 0 7 2.2 7 6.5Zm0 2c4.5 0 7-2.5 7-6.5-4 0-7 2.2-7 6.5Z" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hv1-logo-words">
+        <span>NIBAS</span>
+        <span>BAZAR</span>
+      </div>
+    </a>
+
+    <!-- Center: Soft-Gray Search Bar -->
+    <form class="hv1-search-form" onsubmit="event.preventDefault(); showToast('সার্চ করা হচ্ছে: ' + (this.q.value || 'সব পণ্য'))">
+      <input name="q" type="search" placeholder="Search in..." aria-label="Search products" />
+      <button class="hv1-search-btn" type="submit" aria-label="Search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/>
+        </svg>
+      </button>
+    </form>
+
+    <!-- Right: 5 Crisp Actions -->
+    <div class="hv1-actions">
+      <button class="hv1-act" onclick="showToast('Track Order পেজ')">
+        <span class="hv1-act-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6Z"/>
+            <circle cx="12" cy="8" r="2"/>
+            <path d="M5 17.5C3.5 18.2 3 19.1 3 20c0 1.4 4 2.5 9 2.5s9-1.1 9-2.5c0-.9-.5-1.8-2-2.5"/>
+          </svg>
+        </span>
+        <span class="lbl">Track Order</span>
+      </button>
+
+      <button class="hv1-act" onclick="showToast('Sign In / Account পেজ')">
+        <span class="hv1-act-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+        </span>
+        <span class="lbl">Sign In</span>
+      </button>
+
+      <button class="hv1-act" onclick="showToast('Wishlist পেজ')">
+        <span class="hv1-act-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.5 13.57 12 21l-7.5-7.43A5.2 5.2 0 0 1 12 6.32a5.2 5.2 0 0 1 7.5 7.25Z"/>
+          </svg>
+        </span>
+        <span class="lbl">Wishlist</span>
+      </button>
+
+      <button class="hv1-act" onclick="bumpCart()">
+        <span class="hv1-act-icon">
+          <span class="hv1-cart-badge" id="cartNum">1</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.5-1.2L20.5 7H6"/>
+            <circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>
+          </svg>
+        </span>
+        <span class="lbl">Cart</span>
+      </button>
+
+      <button class="hv1-act" onclick="toggleMore(true)">
+        <span class="hv1-act-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+            <path d="M4 6h16"/><path d="M4 12h12"/><path d="M4 18h7"/>
+          </svg>
+        </span>
+        <span class="lbl">More</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Deep Forest-Black Category Navigation Bar -->
+  <nav class="hv1-nav" aria-label="Main Categories">
+    <div class="hv1-container hv1-nav-list">
+      <div class="hv1-nav-item"><a href="#" class="hv1-nav-link" onclick="showToast('Offer Zone');return false;">Offer Zone</a></div>
+      <div class="hv1-nav-item">
+        <a href="#" class="hv1-nav-link" data-menu="furniture" onclick="return false;">আসবাব <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></a>
+      </div>
+      <div class="hv1-nav-item">
+        <a href="#" class="hv1-nav-link" data-menu="lighting" onclick="return false;">আলো ও ল্যাম্প <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></a>
+      </div>
+      <div class="hv1-nav-item">
+        <a href="#" class="hv1-nav-link" data-menu="decor" onclick="return false;">হোম ডেকোর <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></a>
+      </div>
+      <div class="hv1-nav-item">
+        <a href="#" class="hv1-nav-link" data-menu="fashion" onclick="return false;">ফ্যাশন <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></a>
+      </div>
+      <div class="hv1-nav-item">
+        <a href="#" class="hv1-nav-link" data-menu="electronics" onclick="return false;">ইলেকট্রনিকস <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></a>
+      </div>
+      <div class="hv1-nav-item"><a href="#" class="hv1-nav-link" onclick="showToast('স্পোর্টস');return false;">স্পোর্টস</a></div>
+      <div class="hv1-nav-item"><a href="#" class="hv1-nav-link" onclick="showToast('কম্বো প্যাক');return false;">কম্বো প্যাক</a></div>
+      <div class="hv1-nav-item"><a href="#" class="hv1-nav-link" onclick="showToast('নতুন এসেছে');return false;">নতুন এসেছে</a></div>
+      <div class="hv1-nav-item"><a href="#" class="hv1-nav-link" onclick="showToast('সব পণ্য');return false;">সব পণ্য</a></div>
+    </div>
+  </nav>
+</header>
+
+<!-- Hover Submenu Popover -->
+<div class="hv1-drop" id="navDrop"></div>
+
+<!-- More Slide-Over Drawer -->
+<div class="hv1-scrim" id="moreScrim" onclick="toggleMore(false)"></div>
+<aside class="hv1-more-drawer" id="moreDrawer">
+  <div class="hv1-more-head">
+    <strong style="font-size:16px">More Menu</strong>
+    <button onclick="toggleMore(false)" style="border:0;background:#f3f4f6;width:30px;height:30px;border-radius:8px;font-weight:700">✕</button>
+  </div>
+  <a href="#" class="hv1-more-link" onclick="toggleMore(false);showToast('About Us');return false;">আমাদের সম্পর্কে</a>
+  <a href="#" class="hv1-more-link" onclick="toggleMore(false);showToast('Track Order');return false;">অর্ডার ট্র্যাক করুন</a>
+  <a href="#" class="hv1-more-link" onclick="toggleMore(false);showToast('Return Policy');return false;">রিটার্ন ও রিফান্ড পলিসি</a>
+  <a href="#" class="hv1-more-link" onclick="toggleMore(false);showToast('Store Dashboard');return false;">স্টোর অ্যাডমিন ড্যাশবোর্ড</a>
+</aside>
+
+<div class="preview-note">
+  <div class="note-box">
+    <strong>Header V1 · Classic + Nav (রেফারেন্সের হুবহু ম্যাচ)</strong>
+    সাদা টপ বার, সফট-গ্রে রাউন্ডেড সার্চ বক্স, ৫টি আইকন অ্যাকশন (কমলা কার্ট ব্যাজ ও ৩-লাইন More আইকনসহ) এবং নিচে ডিপ ফরেস্ট-ব্ল্যাক (`#071e1a`) ক্যাটাগরি নেভ বার। ড্রপডাউন আইকনগুলোতে হোভার করলে সাব-ক্যাটাগরি দেখাবে।
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MENUS = {
+  furniture: ['লাউঞ্জ চেয়ার', 'অ্যাকসেন্ট চেয়ার', 'কফি টেবিল', 'লিভিং রুম সেট'],
+  lighting: ['টেবিল ল্যাম্প', 'ক্লাসিক লণ্ঠন', 'ডেস্ক লাইট', 'অ্যাম্বিয়েন্ট সেট'],
+  decor: ['ওয়াল ডেকোর', 'ফ্লাওয়ার ভাস', 'সেন্টেড ক্যান্ডেল'],
+  fashion: ['ক্যানভাস স্নিকার', 'ক্যাজুয়াল ওয়্যার', 'অ্যাক্সেসরিজ'],
+  electronics: ['পোর্টেবল স্টেরিও', 'স্মার্ট গ্যাজেট', 'অডিও স্পিকার'],
+};
+
+const drop = document.getElementById('navDrop');
+let hideTimer;
+
+document.querySelectorAll('[data-menu]').forEach(link => {
+  link.addEventListener('mouseenter', () => {
+    clearTimeout(hideTimer);
+    const items = MENUS[link.dataset.menu] || [];
+    const rect = link.getBoundingClientRect();
+    drop.innerHTML = items.map(t => `<a href="#" onclick="showToast('${t}');return false;">${t}</a>`).join('');
+    drop.style.left = Math.min(rect.left, window.innerWidth - 220) + 'px';
+    drop.style.top = (rect.bottom + 2) + 'px';
+    drop.classList.add('open');
+  });
+  link.addEventListener('mouseleave', () => {
+    hideTimer = setTimeout(() => drop.classList.remove('open'), 160);
+  });
+});
+drop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+drop.addEventListener('mouseleave', () => drop.classList.remove('open'));
+
+let count = 1;
+function bumpCart() {
+  count += 1;
+  document.getElementById('cartNum').textContent = count;
+  showToast('কার্টে ' + count + 'টি পণ্য আছে');
+}
+
+function toggleMore(open) {
+  document.getElementById('moreDrawer').classList.toggle('open', open);
+  document.getElementById('moreScrim').classList.toggle('open', open);
+}
+
+let tmr;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(tmr);
+  tmr = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>

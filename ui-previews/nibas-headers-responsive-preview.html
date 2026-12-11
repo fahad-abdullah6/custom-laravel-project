@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>৩টি হেডার — মোবাইল রেসপনসিভ ও স্টিকি ব্লার প্রিভিউ · নিবাস (Nibas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --page: #fafaf8;
+    --surface: #ffffff;
+    --subtle: #f4f4f1;
+    --forest: #0c241e;
+    --ink: #111827;
+    --ink-2: #4b5563;
+    --muted: #6b7280;
+    --brand: #f97316;
+    --brand-hover: #ea580c;
+    --brand-soft: #fff7ed;
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --border: rgba(17, 24, 39, 0.08);
+    --border-strong: rgba(17, 24, 39, 0.14);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    padding-bottom: 48px; -webkit-font-smoothing: antialiased;
+  }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Control Bar */
+  .ctrl-bar {
+    position: sticky; top: 0; z-index: 90;
+    background: #111827; color: #fff; padding: 11px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .ctrl-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .ctrl-tag { background: rgba(249,115,22,.22); color: #fdba74; border: 1px solid rgba(249,115,22,.4); padding: 2px 9px; border-radius: 999px; font-size: 11px; }
+  .vp-pills { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.1); }
+  .vp-btn {
+    padding: 6px 13px; border-radius: 7px; border: 0; background: transparent;
+    color: rgba(255,255,255,.78); font-size: 12.5px; font-weight: 700; transition: all .18s;
+  }
+  .vp-btn.active { background: var(--brand); color: #fff; }
+
+  .wrap { width: min(1160px, calc(100% - 28px)); margin: 24px auto 0; display: grid; gap: 28px; }
+
+  .demo-block { display: grid; gap: 10px; }
+  .demo-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .demo-head h2 { margin: 0; font-size: 16.5px; font-weight: 800; }
+  .demo-head small { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+  /* Scrollable Viewport Frame */
+  .frame-outer { display: flex; justify-content: center; }
+  .frame {
+    width: 100%; height: 340px; overflow-y: auto; position: relative;
+    background: var(--page); border-radius: 20px; border: 1px solid var(--border-strong);
+    box-shadow: 0 18px 40px -16px rgba(17, 24, 39, 0.18);
+    transition: width 0.3s var(--ease);
+  }
+  .frame.tablet { width: 768px; max-width: 100%; }
+  .frame.mobile { width: 390px; max-width: 100%; }
+
+  /* Shared Logo */
+  .logo { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 5px 12px -4px rgba(234,88,12,.45);
+  }
+  .logo strong { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+  .logo strong span { color: var(--brand); }
+
+  /* =====================================================================
+     STICKY GLASSMORPHIC BLUR EFFECT ON SCROLL (Applies to ALL 3 Headers!)
+     ===================================================================== */
+  .sticky-hdr {
+    position: sticky; top: 0; z-index: 30;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.25s var(--ease), backdrop-filter 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .sticky-hdr.scrolled {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 10px 30px -10px rgba(17, 24, 39, 0.14);
+    border-bottom-color: rgba(17, 24, 39, 0.06);
+  }
+  .sticky-hdr.scrolled .h1-nav {
+    background: rgba(12, 36, 30, 0.82);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  /* HEADER 1: Main Storefront Header */
+  .h1-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 18px;
+  }
+  .h1-left { display: flex; align-items: center; gap: 10px; }
+  .hamb-btn {
+    display: none; width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: rgba(255,255,255,.8);
+    color: var(--ink); place-items: center; font-size: 18px;
+  }
+  .h1-search {
+    flex: 1; max-width: 440px; display: flex; align-items: center;
+    background: var(--subtle); border: 1.5px solid transparent; border-radius: 999px;
+    padding: 3px 5px 3px 15px; transition: all .2s;
+  }
+  .h1-search:focus-within { background: #fff; border-color: var(--brand); }
+  .h1-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 7px 0; font-size: 13.5px; outline: none; }
+  .h1-search button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; }
+
+  .h1-acts { display: flex; align-items: center; gap: 6px; }
+  .act-ic {
+    position: relative; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 11px; border-radius: 10px; border: 0; background: transparent;
+    color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+  }
+  .act-ic:hover { background: var(--subtle); color: var(--ink); }
+  .dot-cnt {
+    position: absolute; top: 1px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 800;
+    display: grid; place-items: center; border: 2px solid #fff;
+  }
+  .h1-nav {
+    background: var(--forest); color: #e5ecea; padding: 0 18px;
+    display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    transition: background 0.25s var(--ease);
+  }
+  .h1-nav::-webkit-scrollbar { display: none; }
+  .h1-nav a { white-space: nowrap; padding: 9px 12px; font-size: 13px; font-weight: 500; opacity: .88; }
+  .h1-nav a.offer { color: #fdba74; font-weight: 700; opacity: 1; }
+
+  /* Mobile Responsive Rules for Header 1 */
+  .frame.mobile .hamb-btn { display: grid; }
+  .frame.mobile .h1-top { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+  .frame.mobile .h1-search { order: 3; flex-basis: 100%; max-width: none; }
+  .frame.mobile .act-ic span.lbl { display: none; }
+  .frame.mobile .act-ic.hide-sm { display: none; }
+  .frame.mobile .h1-nav { padding: 0 12px; }
+  .frame.mobile .h1-nav a { padding: 8px 10px; font-size: 12.5px; }
+
+  /* Slide-Over Mobile Drawer inside Frame */
+  .m-drawer {
+    position: absolute; inset: 0; z-index: 45; display: none;
+    background: rgba(17,24,39,.45); backdrop-filter: blur(4px);
+  }
+  .m-drawer.open { display: block; }
+  .m-drawer-panel {
+    width: 260px; height: 100%; background: #fff; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: 12px 0 32px rgba(0,0,0,.18);
+  }
+  .m-drawer-panel a {
+    padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--ink-2);
+  }
+  .m-drawer-panel a:hover { background: var(--brand-soft); color: var(--brand-hover); }
+
+  /* HEADER 2: Checkout Focused Header */
+  .h2-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 18px;
+  }
+  .h2-steps { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .h2-steps .on { color: var(--ink); }
+  .h2-steps i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 11px; background: var(--subtle); margin-right: 4px; }
+  .h2-steps .done i { background: var(--emerald-soft); color: var(--emerald); }
+  .h2-steps .on i { background: var(--brand); color: #fff; }
+  .h2-sec {
+    padding: 5px 11px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald);
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .h2-mob-step { display: none; font-size: 11.5px; font-weight: 700; color: var(--brand-hover); background: var(--brand-soft); padding: 4px 10px; border-radius: 999px; }
+  .frame.mobile .h2-steps { display: none; }
+  .frame.mobile .h2-mob-step { display: inline-block; }
+  .frame.mobile .h2-inner { padding: 10px 14px; }
+
+  /* HEADER 3: Customer / Admin Dashboard Header */
+  .h3-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px;
+  }
+  .h3-right { display: flex; align-items: center; gap: 8px; }
+  .h3-pill {
+    padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,.85); font-size: 12.5px; font-weight: 700;
+  }
+  .h3-cta {
+    padding: 7px 14px; border-radius: 999px; border: 0;
+    background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 700;
+  }
+  .h3-avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft);
+    color: var(--brand-hover); font-weight: 800; font-size: 13px; display: grid; place-items: center;
+  }
+  .frame.mobile .h3-inner { padding: 10px 14px; }
+  .frame.mobile .h3-pill.hide-sm { display: none; }
+
+  /* Rich Colorful Dummy Content below headers so Blur Effect is Crystal Clear! */
+  .scroll-content { padding: 18px; display: grid; gap: 14px; }
+  .hero-dummy {
+    border-radius: 16px; padding: 28px 22px; color: #fff;
+    background: linear-gradient(125deg, #0c241e 0%, #1a4d3f 55%, #ea580c 100%);
+  }
+  .hero-dummy h3 { margin: 0 0 6px; font-size: 20px; }
+  .hero-dummy p { margin: 0; font-size: 13px; opacity: .88; }
+  .dummy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .frame.mobile .dummy-grid { grid-template-columns: repeat(2, 1fr); }
+  .d-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    height: 110px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .d-bar { height: 42px; border-radius: 9px; background: linear-gradient(135deg, #fed7aa, #fdba74); }
+  .d-bar.alt { background: linear-gradient(135deg, #a7f3d0, #6ee7b7); }
+</style>
+</head>
+<body>
+
+<div class="ctrl-bar">
+  <div class="ctrl-title">
+    <span class="ctrl-tag">3 HEADERS · RESPONSIVE + SCROLL BLUR</span>
+    <span>নিচের প্রতিটি বক্সে স্ক্রল করে স্টিকি গ্লাস ব্লার ইফেক্ট টেস্ট করুন</span>
+  </div>
+  <div class="vp-pills">
+    <button class="vp-btn" onclick="setViewport('desktop', this)">🖥️ ডেস্কটপ</button>
+    <button class="vp-btn" onclick="setViewport('tablet', this)">📱 ট্যাবলেট</button>
+    <button class="vp-btn active" onclick="setViewport('mobile', this)">📱 মোবাইল (390px)</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- 1. Storefront Main Header -->
+  <section class="demo-block">
+    <div class="demo-head">
+      <h2>১. Storefront Main Header (হোম, প্রোডাক্ট, ক্যাটাগরি ও কার্ট)</h2>
+      <small>মোবাইলে হ্যামবার্গার ড্রয়ার + ফুল-উইডথ সার্চ + স্ক্রলে ফ্রস্টেড গ্লাস ব্লার</small>
+    </div>
+    <div class="frame-outer">
+      <div class="frame mobile" data-scroll-frame>
+        <div class="m-drawer" id="mDrawer1" onclick="if(event.target===this)this.classList.remove('open')">
+          <div class="m-drawer-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <strong>মেনু</strong>
+              <button onclick="document.getElementById('mDrawer1').classList.remove('open')" style="border:0;background:var(--subtle);width:30px;height:30px;border-radius:8px">✕</button>
+            </div>
+            <a href="#">🔥 অফার জোন</a>
+            <a href="#">সব পণ্য</a>
+            <a href="#">আসবাব</a>
+            <a href="#">আলো ও ল্যাম্প</a>
+            <a href="#">অর্ডার ট্র্যাক</a>
+            <a href="#">লগইন / অ্যাকাউন্ট</a>
+          </div>
+        </div>
+
+        <header class="sticky-hdr">
+          <div class="h1-top">
+            <div class="h1-left">
+              <button class="hamb-btn" onclick="document.getElementById('mDrawer1').classList.add('open')" aria-label="মেনু">☰</button>
+              <a href="#" class="logo"><div class="logo-mark">N</div><strong>নিবাস<span>.</span></strong></a>
+            </div>
+            <div class="h1-search">
+              <input type="search" placeholder="কোন পণ্যটি খুঁজছেন?" />
+              <button aria-label="খুঁজুন">🔍</button>
+            </div>
+            <div class="h1-acts">
+              <button class="act-ic hide-sm"><span>🚚</span><span class="lbl">ট্র্যাক</span></button>
+              <button class="act-ic"><span>👤</span><span class="lbl">অ্যাকাউন্ট</span></button>
+              <button class="act-ic"><span>🛒</span><span class="lbl">কার্ট</span><span class="dot-cnt">2</span></button>
+            </div>
+          </div>
+          <nav class="h1-nav">
+            <a href="#" class="offer">অফার জোন</a>
+            <a href="#">সব পণ্য</a>
+            <a href="#">আসবাব</a>
+            <a href="#">আলো ও ল্যাম্প</a>
+            <a href="#">ফ্যাশন</a>
+            <a href="#">ইলেকট্রনিকস</a>
+          </nav>
+        </header>
+
+        <div class="scroll-content">
+          <div class="hero-dummy">
+            <h3>নিচে স্ক্রল করুন ↓</h3>
+            <p>স্ক্রল করলেই উপরের হেডার ও নেভ-বারে স্মুথ গ্লাসমরফিক ব্লার ইফেক্ট দেখতে পাবেন।</p>
+          </div>
+          <div class="dummy-grid">
+            <div class="d-card"><div class="d-bar"></div><strong>ভেলভেট চেয়ার · ৳১৮,৫০০</strong></div>
+            <div class="d-card"><div class="d-bar alt"></div><strong>টেবিল ল্যাম্প · ৳৪,২০০</strong></div>
+            <div class="d-card"><div class="d-bar"></div><strong>ব্রাস লণ্ঠন · ৳২,৪৫০</strong></div>
+            <div class="d-card"><div class="d-bar alt"></div><strong>স্নিকার · ৳৩,২০০</strong></div>
+            <div class="d-card"><div class="d-bar"></div><strong>স্টেরিও · ৳৬,৯০০</strong></div>
+            <div class="d-card"><div class="d-bar alt"></div><strong>ডেস্ক লাইট · ৳৩,৪৫০</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Checkout Focused Header -->
+  <section class="demo-block">
+    <div class="demo-head">
+      <h2>২. Checkout Focused Header (চেকআউট ও থ্যাংক ইউ পেজ)</h2>
+      <small>মোবাইলে কম্প্যাক্ট “ধাপ ২/৩” পিল + নিরাপদ চেকআউট ব্যাজ + স্ক্রল ব্লার</small>
+    </div>
+    <div class="frame-outer">
+      <div class="frame mobile" data-scroll-frame>
+        <header class="sticky-hdr">
+          <div class="h2-inner">
+            <a href="#" class="logo"><div class="logo-mark">N</div><strong>নিবাস<span>.</span></strong></a>
+            <div class="h2-steps">
+              <span class="done"><i>✓</i>কার্ট</span><span>—</span>
+              <span class="on"><i>২</i>চেকআউট</span><span>—</span>
+              <span><i>৩</i>কনফার্মেশন</span>
+            </div>
+            <span class="h2-mob-step">ধাপ ২/৩</span>
+            <span class="h2-sec">🔒 নিরাপদ</span>
+          </div>
+        </header>
+
+        <div class="scroll-content">
+          <div class="hero-dummy" style="background:linear-gradient(125deg,#ea580c,#0c241e)">
+            <h3>চেকআউট ফর্ম এরিয়া ↓</h3>
+            <p>নিচে স্ক্রল করলে স্টিকি হেডার স্বচ্ছ ব্লার হয়ে উপরে ভেসে থাকবে।</p>
+          </div>
+          <div class="dummy-grid">
+            <div class="d-card"><div class="d-bar alt"></div><strong>ডেলিভারি তথ্য</strong></div>
+            <div class="d-card"><div class="d-bar"></div><strong>ডেলিভারি এরিয়া</strong></div>
+            <div class="d-card"><div class="d-bar alt"></div><strong>পেমেন্ট মেথড</strong></div>
+            <div class="d-card"><div class="d-bar"></div><strong>অর্ডার সামারি</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Dashboard / Editor Header -->
+  <section class="demo-block">
+    <div class="demo-head">
+      <h2>৩. Account &amp; Admin Dashboard Header</h2>
+      <small>মোবাইলে সাইডবার ড্রয়ার বাটন + অ্যাভাটার + প্রাইমারি অ্যাকশন + স্ক্রল ব্লার</small>
+    </div>
+    <div class="frame-outer">
+      <div class="frame mobile" data-scroll-frame>
+        <header class="sticky-hdr">
+          <div class="h3-inner">
+            <div class="h1-left">
+              <button class="hamb-btn" aria-label="সাইডবার">☰</button>
+              <a href="#" class="logo"><div class="logo-mark">N</div><strong>নিবাস<span>.</span></strong></a>
+            </div>
+            <div class="h3-right">
+              <a href="#" class="h3-pill hide-sm">← স্টোরে ফিরুন</a>
+              <button class="h3-cta">নতুন অর্ডার</button>
+              <div class="h3-avatar">ত</div>
+            </div>
+          </div>
+        </header>
+
+        <div class="scroll-content">
+          <div class="hero-dummy" style="background:linear-gradient(125deg,#111827,#0f3d33)">
+            <h3>ড্যাশবোর্ড কন্টেন্ট ↓</h3>
+            <p>মোবাইল ও ডেস্কটপ দুই ভিউতেই স্ক্রল করলে প্রিমিয়াম গ্লাস ব্লার ইফেক্ট কাজ করে।</p>
+          </div>
+          <div class="dummy-grid">
+            <div class="d-card"><div class="d-bar"></div><strong>মোট অর্ডার: ৪</strong></div>
+            <div class="d-card"><div class="d-bar alt"></div><strong>চলমান: ১</strong></div>
+            <div class="d-card"><div class="d-bar"></div><strong>সম্পন্ন: ৩</strong></div>
+            <div class="d-card"><div class="d-bar alt"></div><strong>ট্র্যাকিং কোড</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+function setViewport(mode, btn) {
+  document.querySelectorAll('.vp-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('[data-scroll-frame]').forEach(f => {
+    f.classList.remove('tablet', 'mobile');
+    if (mode !== 'desktop') f.classList.add(mode);
+  });
+}
+
+document.querySelectorAll('[data-scroll-frame]').forEach(frame => {
+  const hdr = frame.querySelector('.sticky-hdr');
+  frame.addEventListener('scroll', () => {
+    hdr.classList.toggle('scrolled', frame.scrollTop > 12);
+  });
+});
+</script>
+</body>
+</html>

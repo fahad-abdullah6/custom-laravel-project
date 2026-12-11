@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header V4 · নিবাস (Nibas) — প্রিমিয়াম হেডার প্রিভিউ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #0f8a4b;
+    --accent-hover: #0a6e3b;
+    --accent-soft: #ecfdf5;
+    --accent-ring: rgba(15, 138, 75, 0.16);
+    --accent-border: rgba(15, 138, 75, 0.34);
+
+    --bg-page: #f7f8f7;
+    --surface: #ffffff;
+    --subtle: #f3f5f4;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --muted: #64748b;
+    --new-bg: #fff1f2;
+    --new-ink: #e11d48;
+    --border: rgba(15, 23, 42, 0.07);
+    --shadow-sm: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 14px 34px -10px rgba(15, 23, 42, 0.12);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Theme 2: Nibas Signature Terracotta */
+  body.theme-nibas {
+    --accent: #ea580c;
+    --accent-hover: #c2410c;
+    --accent-soft: #fff7ed;
+    --accent-ring: rgba(234, 88, 12, 0.15);
+    --accent-border: rgba(234, 88, 12, 0.36);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-page);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+
+  /* Preview Control Strip */
+  .pv-bar {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 12px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .pv-tag {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .pv-group {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    gap: 3px;
+  }
+  .pv-btn {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+    transition: all 0.18s;
+  }
+  .pv-btn.active { background: #fff; color: #0f172a; }
+
+  /* Frame Wrapper for Desktop / Mobile Test */
+  .stage {
+    padding: 24px 16px 60px;
+    display: flex;
+    justify-content: center;
+  }
+  .frame {
+    width: 100%;
+    max-width: 1320px;
+    min-height: 560px;
+    background: var(--bg-page);
+    border-radius: 22px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    transition: max-width 0.3s var(--ease);
+  }
+  .frame.mobile { max-width: 396px; }
+
+  /* =========================================================================
+     HEADER V4 — PREMIUM AIRY TWO-TIER DESIGN
+     ========================================================================= */
+  .hv4-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hv4-container {
+    width: min(1240px, calc(100% - 36px));
+    margin-inline: auto;
+  }
+
+  /* Tier 1: Brand + Primary Links + Search Pill + Circular Icon Actions */
+  .hv4-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 80px;
+    padding: 10px 0;
+  }
+
+  .hv4-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    flex-shrink: 0;
+  }
+
+  /* Brand Logo */
+  .hv4-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hv4-logo-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px -6px var(--accent-ring);
+    transition: transform 0.2s var(--ease);
+  }
+  .hv4-logo:hover .hv4-logo-mark { transform: scale(1.05); }
+  .hv4-logo-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .hv4-logo-name span { color: var(--accent); }
+
+  /* Primary Nav Links */
+  .hv4-primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hv4-plink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: all 0.18s var(--ease);
+  }
+  .hv4-plink:hover {
+    color: var(--ink);
+    background: var(--subtle);
+  }
+  .hv4-plink.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .hv4-new-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--new-bg);
+    color: var(--new-ink);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  /* Signature Outlined Pill Search Bar */
+  .hv4-search-wrap {
+    flex: 1;
+    max-width: 420px;
+    position: relative;
+  }
+  .hv4-search {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 4px 5px 4px 18px;
+    transition: all 0.22s var(--ease);
+    box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.06);
+  }
+  .hv4-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-ring);
+  }
+  .hv4-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    color: var(--ink);
+    padding: 8px 0;
+    outline: none;
+  }
+  .hv4-search input::placeholder { color: #94a3b8; }
+  .hv4-search-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--subtle);
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all 0.2s var(--ease);
+  }
+  .hv4-search:focus-within .hv4-search-btn,
+  .hv4-search-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Live Search Suggestions Popover */
+  .hv4-suggest {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    padding: 10px;
+    display: none;
+    z-index: 50;
+  }
+  .hv4-suggest.open { display: block; }
+  .hv4-suggest-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 10px 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .hv4-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  .hv4-suggest-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* Right Circular Outlined Icon Actions */
+  .hv4-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .hv4-act {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    transition: color 0.18s;
+  }
+  .hv4-act:hover { color: var(--accent); }
+  .hv4-circle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.4px solid var(--accent-border);
+    background: #fff;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    transition: all 0.2s var(--ease);
+  }
+  .hv4-act:hover .hv4-circle {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px -6px var(--accent-ring);
+  }
+  .hv4-circle svg { width: 18px; height: 18px; stroke-width: 1.85; }
+  .hv4-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    border: 2px solid #fff;
+  }
+
+  .hv4-mobile-menu-btn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    place-items: center;
+  }
+
+  /* Tier 2: Centered Airy White Category Navigation */
+  .hv4-cat-bar {
+    border-top: 1px solid var(--border);
+    background: #fff;
+  }
+  .hv4-cat-list {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 0;
+  }
+  .hv4-cat-list::-webkit-scrollbar { display: none; }
+  .hv4-cat-link {
+    position: relative;
+    white-space: nowrap;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    border-radius: 10px;
+    transition: all 0.18s var(--ease);
+  }
+  .hv4-cat-link::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.22s var(--ease);
+  }
+  .hv4-cat-link:hover, .hv4-cat-link.active {
+    color: var(--accent);
+  }
+  .hv4-cat-link:hover::after, .hv4-cat-link.active::after {
+    transform: scaleX(1);
+  }
+
+  /* Placeholder Hero Canvas Below Header to Show Real Visual Context */
+  .demo-below {
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .demo-banner {
+    max-width: 1180px;
+    margin: 0 auto;
+    border-radius: 20px;
+    padding: 48px 24px;
+    background: linear-gradient(135deg, var(--accent-soft), #ffffff);
+    border: 1px dashed var(--accent-border);
+  }
+  .demo-banner h2 { margin: 0 0 6px; font-size: 20px; color: var(--ink); font-weight: 800; }
+  .demo-banner p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+  /* Mobile Mode inside Frame */
+  .frame.mobile .hv4-primary-nav,
+  .frame.mobile .hv4-act span.lbl { display: none; }
+  .frame.mobile .hv4-mobile-menu-btn { display: grid; }
+  .frame.mobile .hv4-top { flex-wrap: wrap; gap: 10px; padding: 12px 0; min-height: auto; }
+  .frame.mobile .hv4-left { gap: 10px; }
+  .frame.mobile .hv4-search-wrap { order: 3; flex-basis: 100%; max-width: none; }
+  .frame.mobile .hv4-actions { gap: 8px; }
+  .frame.mobile .hv4-circle { width: 36px; height: 36px; }
+  .frame.mobile .hv4-cat-list { justify-content: flex-start; padding: 2px 0; }
+  .frame.mobile .hv4-cat-link { padding: 9px 11px; font-size: 13px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
+    z-index: 80; background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 960px) {
+    .hv4-primary-nav { display: none; }
+    .hv4-mobile-menu-btn { display: grid; }
+    .hv4-cat-list { justify-content: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .hv4-top { flex-wrap: wrap; gap: 10px; }
+    .hv4-search-wrap { order: 3; flex-basis: 100%; max-width: none; }
+    .hv4-act span.lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pv-bar">
+  <span class="pv-tag">HEADER V4 PREVIEW</span>
+  <div class="pv-group">
+    <button class="pv-btn active" id="thEmerald" onclick="setTheme('emerald')">🌿 Emerald (Reference)</button>
+    <button class="pv-btn" id="thNibas" onclick="setTheme('nibas')">🔥 Nibas Terracotta</button>
+  </div>
+  <div class="pv-group">
+    <button class="pv-btn active" id="dvDesk" onclick="setDevice('desktop')">🖥️ ডেস্কটপ</button>
+    <button class="pv-btn" id="dvMob" onclick="setDevice('mobile')">📱 মোবাইল</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="frame" id="frame">
+    <!-- HEADER V4 -->
+    <header class="hv4-wrap">
+      <!-- Tier 1 -->
+      <div class="hv4-container hv4-top">
+        <div class="hv4-left">
+          <button class="hv4-mobile-menu-btn" onclick="showToast('মোবাইল ড্রয়ার মেনু ওপেন হয়েছে')" aria-label="মেনু">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+
+          <a href="#" class="hv4-logo" onclick="return false;">
+            <div class="hv4-logo-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </div>
+            <span class="hv4-logo-name">নিবাস <span>স্টোর</span></span>
+          </a>
+
+          <nav class="hv4-primary-nav" aria-label="Primary Navigation">
+            <a href="#" class="hv4-plink active" onclick="setPrimary(this);return false;">হোম</a>
+            <a href="#" class="hv4-plink" onclick="setPrimary(this);return false;">ব্লগ</a>
+            <a href="#" class="hv4-plink" onclick="setPrimary(this);return false;">শপ</a>
+            <a href="#" class="hv4-plink" onclick="setPrimary(this);return false;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>
+              অফার <span class="hv4-new-pill">NEW</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Outlined Pill Search Bar with Live Dropdown -->
+        <div class="hv4-search-wrap">
+          <form class="hv4-search" onsubmit="event.preventDefault();showToast('সার্চ করা হচ্ছে: ' + document.getElementById('searchInp').value)">
+            <input id="searchInp" type="search" placeholder="খেজুর বা পছন্দের পণ্য খুঁজুন..." onfocus="openSuggest(true)" onblur="setTimeout(()=>openSuggest(false), 180)" />
+            <button class="hv4-search-btn" type="submit" aria-label="খুঁজুন">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </form>
+          <div class="hv4-suggest" id="suggestBox">
+            <div class="hv4-suggest-title">জনপ্রিয় সার্চ</div>
+            <a href="#" class="hv4-suggest-item" onmousedown="pickSearch('ভেলভেট লাউঞ্জ চেয়ার')"><span>ভেলভেট লাউঞ্জ চেয়ার</span><small style="color:var(--accent)">৳১৮,৫০০</small></a>
+            <a href="#" class="hv4-suggest-item" onmousedown="pickSearch('ইরিডিসেন্ট টেবিল ল্যাম্প')"><span>ইরিডিসেন্ট টেবিল ল্যাম্প</span><small style="color:var(--accent)">৳৪,২০০</small></a>
+            <a href="#" class="hv4-suggest-item" onmousedown="pickSearch('ক্লাসিক ব্রাস লণ্ঠন')"><span>ক্লাসিক ব্রাস লণ্ঠন</span><small style="color:var(--accent)">৳২,৪৫০</small></a>
+          </div>
+        </div>
+
+        <!-- Circular Outlined Icon Actions -->
+        <div class="hv4-actions">
+          <button class="hv4-act" onclick="showToast('কার্টে ২টি পণ্য আছে')">
+            <span class="hv4-circle">
+              <span class="hv4-badge">2</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            </span>
+            <span class="lbl">কার্ট</span>
+          </button>
+
+          <button class="hv4-act" onclick="showToast('অর্ডার ট্র্যাকিং পেজ')">
+            <span class="hv4-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            </span>
+            <span class="lbl">ট্র্যাক অর্ডার</span>
+          </button>
+
+          <button class="hv4-act" onclick="showToast('সাইন ইন / কাস্টমার অ্যাকাউন্ট')">
+            <span class="hv4-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <span class="lbl">সাইন ইন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tier 2: Centered Airy White Category Navigation -->
+      <nav class="hv4-cat-bar" aria-label="ক্যাটাগরি">
+        <div class="hv4-container hv4-cat-list">
+          <a href="#" class="hv4-cat-link active" onclick="setCat(this);return false;">আসবাব</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">আলো ও ল্যাম্প</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">হোম ডেকোর</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">ফ্যাশন</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">ইলেকট্রনিকস</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">স্পোর্টস</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">কম্বো প্যাক</a>
+          <a href="#" class="hv4-cat-link" onclick="setCat(this);return false;">গিফট সেট</a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Visual Context Area -->
+    <div class="demo-below">
+      <div class="demo-banner">
+        <h2>Header V4 — প্রিমিয়াম টু-টিয়ার লেআউট</h2>
+        <p>উপরের কন্ট্রোল বার থেকে <strong>Emerald</strong> ও <strong>Nibas Terracotta</strong> থিম এবং <strong>ডেস্কটপ / মোবাইল</strong> ভিউ সুইচ করে দেখুন। সার্চ বারে ক্লিক করলে লাইভ সাজেশন ড্রপডাউনও দেখতে পাবেন।</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const placeholders = [
+  'ভেলভেট চেয়ার খুঁজুন...',
+  'টেবিল ল্যাম্প খুঁজুন...',
+  'কম্বো অফার খুঁজুন...',
+  'কোন পণ্যটি খুঁজছেন?'
+];
+let pIdx = 0;
+setInterval(() => {
+  const inp = document.getElementById('searchInp');
+  if (document.activeElement !== inp) {
+    pIdx = (pIdx + 1) % placeholders.length;
+    inp.placeholder = placeholders[pIdx];
+  }
+}, 3200);
+
+function setTheme(t) {
+  document.body.classList.toggle('theme-nibas', t === 'nibas');
+  document.getElementById('thEmerald').classList.toggle('active', t === 'emerald');
+  document.getElementById('thNibas').classList.toggle('active', t === 'nibas');
+}
+function setDevice(d) {
+  document.getElementById('frame').classList.toggle('mobile', d === 'mobile');
+  document.getElementById('dvDesk').classList.toggle('active', d === 'desktop');
+  document.getElementById('dvMob').classList.toggle('active', d === 'mobile');
+}
+function setPrimary(el) {
+  document.querySelectorAll('.hv4-plink').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+function setCat(el) {
+  document.querySelectorAll('.hv4-cat-link').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+function openSuggest(on) {
+  document.getElementById('suggestBox').classList.toggle('open', on);
+}
+function pickSearch(val) {
+  document.getElementById('searchInp').value = val;
+  showToast('নির্বাচিত: ' + val);
+}
+let tmr;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(tmr);
+  tmr = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>

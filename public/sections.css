@@ -1,2 +1,73 @@
-section[class^="variant-"]{padding:clamp(1rem,4vw,3rem);border-radius:1rem;overflow-wrap:anywhere}
-.variant-1{background:#d9eadf}.variant-2{text-align:center;background:#203e37;color:white}.variant-3{border-left:.5rem solid #c36c40;background:#faf1e8}.variant-4{text-align:right;background:#e2e9f2}.variant-5{border-block:2px solid #835370;background:#f6edf2}
+/* ==========================================================================
+   Nibas Modular Homepage Sections — 5 Distinct Variants Per Section Type
+   ========================================================================== */
+
+/* Hero Variants */
+.nb-hero-v2 { position:relative; border-radius:22px; overflow:hidden; min-height:380px; background:#0c241e; color:#fff; display:flex; align-items:center; padding:clamp(28px,5vw,60px); box-shadow:var(--shadow-md); }
+.nb-hero-v2 img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.44; }
+.nb-hero-v2::after { content:""; position:absolute; inset:0; background:linear-gradient(95deg,rgba(12,36,30,.9) 0%,rgba(12,36,30,.5) 55%,transparent 100%); }
+.nb-hero-v2 > div { position:relative; z-index:2; max-width:560px; }
+.nb-hero-v2 h1 { margin:0 0 12px; font-size:clamp(30px,4vw,52px); font-weight:800; line-height:1.15; }
+.nb-hero-v2 p { margin:0 0 22px; font-size:15.5px; color:rgba(255,255,255,.88); }
+
+.nb-hero-v3 { display:grid; grid-template-columns:1fr 1fr; background:#fff; border:1px solid var(--border); border-radius:22px; overflow:hidden; min-height:360px; box-shadow:var(--shadow-sm); }
+.nb-hero-v3-copy { padding:clamp(26px,4vw,54px); display:flex; flex-direction:column; justify-content:center; }
+.nb-hero-v3-copy h1 { margin:8px 0 12px; font-size:clamp(28px,3.4vw,44px); font-weight:800; line-height:1.18; }
+.nb-hero-v3-copy p { margin:0 0 22px; color:var(--ink-secondary); font-size:15px; }
+.nb-hero-v3-img img { width:100%; height:100%; object-fit:cover; max-height:420px; }
+
+.nb-hero-v4 { position:relative; border-radius:22px; overflow:hidden; min-height:370px; background:#142c24; color:#fff; display:grid; place-items:center; text-align:center; padding:clamp(28px,5vw,56px); box-shadow:var(--shadow-md); }
+.nb-hero-v4 img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.36; }
+.nb-hero-v4 > div { position:relative; z-index:2; max-width:640px; }
+.nb-hero-v4 h1 { margin:0 0 12px; font-size:clamp(30px,4vw,50px); font-weight:800; line-height:1.18; }
+.nb-hero-v4 p { margin:0 auto 22px; max-width:48ch; color:rgba(255,255,255,.86); }
+
+.nb-hero-v5 { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:14px; }
+.nb-hero-v5-tile { position:relative; border-radius:18px; overflow:hidden; min-height:320px; background:#0c241e; color:#fff; padding:24px; display:flex; flex-direction:column; justify-content:flex-end; }
+.nb-hero-v5-tile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.52; transition:transform .45s var(--ease); }
+.nb-hero-v5-tile:hover img { transform:scale(1.05); }
+.nb-hero-v5-tile > * { position:relative; z-index:2; }
+
+/* Category Variants */
+.nb-cat-v2 { display:flex; gap:18px; overflow-x:auto; padding:6px 2px; scrollbar-width:none; }
+.nb-cat-v2 a { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:98px; text-align:center; font-size:13.5px; font-weight:700; }
+.nb-cat-v2 img { width:78px; height:78px; border-radius:50%; object-fit:cover; border:2px solid var(--brand-border); padding:3px; background:#fff; transition:transform .2s var(--ease); }
+.nb-cat-v2 a:hover img { transform:translateY(-3px); border-color:var(--brand); }
+
+.nb-cat-v3 { display:grid; grid-template-columns:1.4fr repeat(2,1fr); gap:14px; }
+.nb-cat-v4 { display:flex; flex-wrap:wrap; gap:10px; }
+.nb-cat-v4 a { padding:9px 18px; border-radius:999px; background:#fff; border:1px solid var(--border-strong); font-size:13.5px; font-weight:700; transition:all .18s; }
+.nb-cat-v4 a:hover { background:var(--brand); border-color:var(--brand); color:#fff; }
+
+.nb-cat-v5 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.nb-cat-tile { position:relative; border-radius:16px; overflow:hidden; height:148px; background:#0c241e; color:#fff; display:grid; place-items:center; font-size:17px; font-weight:800; }
+.nb-cat-tile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.5; transition:transform .35s var(--ease); }
+.nb-cat-tile:hover img { transform:scale(1.07); }
+.nb-cat-tile span { position:relative; z-index:2; }
+
+/* Product Shelf Variants */
+.nb-grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.nb-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.nb-dark-band { background:var(--bg-nav); color:#fff; padding:clamp(22px,3vw,34px); border-radius:22px; }
+.nb-dark-band .nb-section-title { color:#fff; }
+.nb-dark-band .nb-card { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.14); color:#fff; }
+.nb-dark-band .nb-card-title { color:#fff; }
+.nb-dark-band .nb-card-cat { color:rgba(255,255,255,.65); }
+.nb-dark-band .nb-card-price strong { color:#fdba74; }
+
+.nb-rank-badge { position:absolute; top:8px; left:8px; z-index:3; padding:3px 9px; border-radius:999px; background:#111827; color:#fdba74; font-size:11px; font-weight:800; }
+
+@media (max-width:900px) {
+  .nb-hero-v3, .nb-hero-v5, .nb-cat-v3 { grid-template-columns:1fr; }
+  .nb-cat-v5, .nb-grid-4, .nb-grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:620px) {
+  .nb-hero-v2, .nb-hero-v4 { min-height:300px; padding:24px; }
+  .nb-hero-v3 { min-height:0; }
+  .nb-hero-v3-img img { max-height:260px; }
+  .nb-hero-v5-tile { min-height:240px; }
+  .nb-hero-v5-tile:not(:first-child) { min-height:170px; }
+  .nb-cat-v5 { gap:10px; }
+  .nb-cat-tile { height:120px; font-size:15px; }
+  .nb-grid-4, .nb-grid-3 { gap:10px; }
+}

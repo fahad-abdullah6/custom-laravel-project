@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>৫টি প্রিমিয়াম হেডার ডিজাইন (V1–V5) · নিবাস (Nibas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #eef0f3;
+    --surface: #ffffff;
+    --subtle: #f4f4f1;
+    --forest: #0c241e;
+    --ink: #111827;
+    --ink-2: #4b5563;
+    --muted: #6b7280;
+    --brand: #f97316;
+    --brand-hover: #ea580c;
+    --brand-soft: #fff7ed;
+    --brand-border: #fed7aa;
+    --border: rgba(17, 24, 39, 0.08);
+    --border-strong: rgba(17, 24, 39, 0.14);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-canvas); color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    line-height: 1.5; padding-bottom: 64px; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; }
+
+  /* Showcase Top Bar */
+  .show-bar {
+    position: sticky; top: 0; z-index: 60;
+    background: #111827; color: #fff; padding: 11px 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .show-bar-left { display: flex; align-items: center; gap: 10px; }
+  .show-tag {
+    background: rgba(249, 115, 22, 0.22); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4);
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  }
+  .show-bar h1 { margin: 0; font-size: 15px; font-weight: 800; }
+  .dev-group { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.1); }
+  .dev-btn {
+    padding: 5px 12px; border-radius: 7px; border: 0; background: transparent;
+    color: #d1d5db; font-size: 12px; font-weight: 700;
+  }
+  .dev-btn.active { background: var(--brand); color: #fff; }
+
+  /* Showcase Stack */
+  .stack {
+    width: min(1280px, calc(100% - 32px));
+    margin: 26px auto 0;
+    display: grid; gap: 30px;
+    transition: max-width 0.3s var(--ease);
+  }
+  .stack.mobile { max-width: 410px; }
+
+  .variant-card {
+    background: transparent;
+    display: grid; gap: 10px;
+  }
+  .v-label-row {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 0 4px;
+  }
+  .v-label-left { display: flex; align-items: center; gap: 10px; }
+  .v-num {
+    padding: 3px 10px; border-radius: 999px; background: var(--forest); color: #fff;
+    font-size: 11.5px; font-weight: 800;
+  }
+  .v-label-left strong { font-size: 15.5px; font-weight: 800; }
+  .v-label-left span { font-size: 13px; color: var(--muted); }
+  .pick-btn {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; transition: all 0.18s;
+  }
+  .pick-btn:hover, .pick-btn.picked { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  /* Preview Frame */
+  .frame {
+    border-radius: 18px; overflow: visible;
+    box-shadow: 0 18px 40px -16px rgba(17, 24, 39, 0.16), 0 2px 6px rgba(17, 24, 39, 0.05);
+    border: 1px solid var(--border-strong);
+    background: #fff;
+  }
+  .frame-clip { border-radius: 17px; overflow: hidden; }
+  .inner { width: min(1200px, calc(100% - 36px)); margin-inline: auto; }
+
+  /* Shared Logo & Badges */
+  .logo { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .logo-mark {
+    width: 35px; height: 35px; border-radius: 10px;
+    background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 6px 14px -4px rgba(234, 88, 12, 0.45);
+  }
+  .logo-txt strong { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; display: block; line-height: 1.05; }
+  .logo-txt strong span { color: var(--brand); }
+  .logo-txt small { font-size: 9.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+
+  .dot-badge {
+    position: absolute; top: 1px; right: 7px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 800;
+    display: grid; place-items: center; border: 2px solid #fff;
+  }
+
+  /* ================= V1: Classic Dual-Bar Marketplace ================= */
+  .h1-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 70px; }
+  .h1-search {
+    flex: 1; max-width: 470px; display: flex; align-items: center;
+    background: var(--subtle); border: 1.5px solid transparent; border-radius: 999px; padding: 4px 5px 4px 16px;
+  }
+  .h1-search:focus-within { background: #fff; border-color: var(--brand); }
+  .h1-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 13.5px; outline: none; }
+  .h1-search button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; }
+  .h1-acts { display: flex; align-items: center; gap: 4px; }
+  .h1-act {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-width: 56px; padding: 5px 7px; border: 0; background: transparent; border-radius: 10px;
+    font-size: 11px; font-weight: 600; color: var(--ink-2);
+  }
+  .h1-act:hover { background: var(--subtle); color: var(--ink); }
+  .h1-nav { background: var(--forest); color: rgba(255,255,255,.88); }
+  .h1-nav-list { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+  .h1-nav-list a { white-space: nowrap; padding: 10px 13px; font-size: 13px; font-weight: 500; border-radius: 7px; }
+  .h1-nav-list a:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .h1-nav-list a.offer { color: #fdba74; font-weight: 700; }
+
+  /* ================= V2: Minimal Single-Row Floating D2C ================= */
+  .h2-bar {
+    height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: rgba(255,255,255,.95);
+  }
+  .h2-nav { display: flex; align-items: center; gap: 6px; }
+  .h2-nav a {
+    padding: 7px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+    transition: all 0.16s;
+  }
+  .h2-nav a:hover, .h2-nav a.active { background: var(--subtle); color: var(--ink); }
+  .h2-nav a.hot { color: var(--brand-hover); background: var(--brand-soft); }
+  .h2-right { display: flex; align-items: center; gap: 8px; }
+  .h2-ic {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-strong);
+    background: #fff; color: var(--ink); display: grid; place-items: center; transition: all 0.16s;
+  }
+  .h2-ic:hover { border-color: var(--brand); color: var(--brand-hover); }
+  .h2-cart-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
+    border: 0; background: var(--forest); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .h2-cart-pill:hover { background: var(--brand); }
+
+  /* ================= V3: Luxury Centered Logo Editorial ================= */
+  .h3-announce {
+    background: var(--brand-soft); border-bottom: 1px solid var(--brand-border);
+    color: var(--brand-hover); text-align: center; font-size: 12px; font-weight: 700; padding: 6px 12px;
+  }
+  .h3-mid {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; height: 68px;
+  }
+  .h3-left { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+  .h3-search-mini {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--subtle); color: var(--ink-2); font-size: 12.5px;
+  }
+  .h3-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .h3-bottom {
+    border-top: 1px solid var(--border); padding: 9px 0;
+    display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap;
+    font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+  }
+  .h3-bottom a:hover { color: var(--brand-hover); }
+
+  /* ================= V4: Mega-Menu + Category Command Search ================= */
+  .h4-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 70px; }
+  .h4-search {
+    flex: 1; max-width: 560px; display: flex; align-items: center;
+    background: #fff; border: 1.5px solid var(--border-strong); border-radius: 12px; overflow: hidden;
+  }
+  .h4-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(249,115,22,.1); }
+  .h4-search select {
+    border: 0; border-right: 1px solid var(--border); background: var(--subtle);
+    padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--ink); outline: none;
+  }
+  .h4-search input { flex: 1; min-width: 0; border: 0; padding: 10px 13px; font-size: 13.5px; outline: none; }
+  .h4-search button {
+    border: 0; background: var(--brand); color: #fff; padding: 10px 18px; font-size: 13px; font-weight: 700;
+  }
+  .h4-nav-bar { background: #fafaf8; border-top: 1px solid var(--border); position: relative; }
+  .h4-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 48px; }
+  .h4-mega-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border-radius: 9px;
+    border: 0; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .h4-links { display: flex; align-items: center; gap: 18px; font-size: 13px; font-weight: 600; color: var(--ink-2); overflow-x: auto; }
+  .h4-links a:hover { color: var(--brand-hover); }
+  .h4-hotline { font-size: 12.5px; font-weight: 700; color: var(--forest); white-space: nowrap; }
+  .h4-mega-drop {
+    display: none; position: absolute; left: 18px; top: 52px; z-index: 30;
+    width: 240px; background: #fff; border: 1px solid var(--border-strong); border-radius: 14px;
+    padding: 8px; box-shadow: 0 20px 44px -12px rgba(17,24,39,.18);
+  }
+  .h4-mega-drop.open { display: grid; gap: 2px; }
+  .h4-mega-drop a { padding: 9px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; display: flex; justify-content: space-between; }
+  .h4-mega-drop a:hover { background: var(--brand-soft); color: var(--brand-hover); }
+
+  /* ================= V5: Dark Forest Glass Editorial ================= */
+  .h5-wrap { background: linear-gradient(110deg, #091d18 0%, #0f2e26 60%, #15382f 100%); color: #fff; }
+  .h5-bar { height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .h5-nav { display: flex; align-items: center; gap: 4px; }
+  .h5-nav a {
+    padding: 7px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    color: rgba(255,255,255,.82); transition: all 0.16s;
+  }
+  .h5-nav a:hover, .h5-nav a.active { background: rgba(255,255,255,.12); color: #fff; }
+  .h5-search {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px; padding: 6px 14px; width: 220px;
+  }
+  .h5-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: #fff; font-size: 13px; outline: none; }
+  .h5-search input::placeholder { color: rgba(255,255,255,.55); }
+  .h5-right { display: flex; align-items: center; gap: 8px; }
+  .h5-cart {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
+    border: 0; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .h5-cart:hover { background: var(--brand-hover); }
+  .h5-ic {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.08); color: #fff; display: grid; place-items: center;
+  }
+
+  /* Mobile Preview Overrides */
+  .stack.mobile .h1-top, .stack.mobile .h4-top { height: auto; flex-wrap: wrap; padding: 10px 0; gap: 10px; }
+  .stack.mobile .h1-search, .stack.mobile .h4-search { order: 3; flex-basis: 100%; max-width: none; }
+  .stack.mobile .h1-act span { display: none; }
+  .stack.mobile .h2-nav, .stack.mobile .h5-nav, .stack.mobile .h5-search, .stack.mobile .h4-links, .stack.mobile .h4-hotline, .stack.mobile .h3-left span.hide-m { display: none; }
+  .stack.mobile .h4-search select { display: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px);
+    z-index: 90; background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="show-bar">
+  <div class="show-bar-left">
+    <span class="show-tag">HEADER VARIANTS · 5 STYLES</span>
+    <h1>নিবাস (Nibas) — ৫টি সম্পূর্ণ ভিন্ন হেডার ডিজাইন</h1>
+  </div>
+  <div class="dev-group">
+    <button class="dev-btn active" id="btnDesk" onclick="setDev('desktop')">🖥️ ডেস্কটপ</button>
+    <button class="dev-btn" id="btnMob" onclick="setDev('mobile')">📱 মোবাইল</button>
+  </div>
+</div>
+
+<main class="stack" id="stack">
+
+  <!-- ==================== HEADER V1 ==================== -->
+  <section class="variant-card">
+    <div class="v-label-row">
+      <div class="v-label-left">
+        <span class="v-num">Header V1</span>
+        <strong>Classic Dual-Bar Marketplace</strong>
+        <span>সাদা টপ সার্চ বার + ডিপ ফরেস্ট ক্যাটাগরি নেভ (হাই-কনভার্টিং ই-কমার্স স্টাইল)</span>
+      </div>
+      <button class="pick-btn" onclick="pick(this, 'Header V1')">পছন্দ করুন</button>
+    </div>
+    <div class="frame"><div class="frame-clip">
+      <div class="inner h1-top">
+        <a href="#" class="logo"><div class="logo-mark">N</div><div class="logo-txt"><strong>নিবাস<span>.</span></strong><small>Living Store</small></div></a>
+        <div class="h1-search">
+          <input type="search" placeholder="কোন পণ্যটি খুঁজছেন?" />
+          <button aria-label="খুঁজুন">🔍</button>
+        </div>
+        <div class="h1-acts">
+          <button class="h1-act">🚚<span>ট্র্যাক</span></button>
+          <button class="h1-act">👤<span>অ্যাকাউন্ট</span></button>
+          <button class="h1-act"><span class="dot-badge">1</span>♡<span>উইশলিস্ট</span></button>
+          <button class="h1-act"><span class="dot-badge">2</span>🛒<span>কার্ট</span></button>
+        </div>
+      </div>
+      <div class="h1-nav">
+        <div class="inner h1-nav-list">
+          <a href="#" class="offer">● অফার জোন</a><a href="#">সব পণ্য</a><a href="#">আসবাব</a><a href="#">আলো ও ল্যাম্প</a><a href="#">ফ্যাশন</a><a href="#">ইলেকট্রনিকস</a><a href="#">হোম ডেকোর</a>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ==================== HEADER V2 ==================== -->
+  <section class="variant-card">
+    <div class="v-label-row">
+      <div class="v-label-left">
+        <span class="v-num">Header V2</span>
+        <strong>Minimal Single-Row D2C Pill</strong>
+        <span>এক লাইনে আল্ট্রা-ক্লিন মডার্ন ব্র্যান্ড হেডার (আধুনিক React/Next.js লুক)</span>
+      </div>
+      <button class="pick-btn" onclick="pick(this, 'Header V2')">পছন্দ করুন</button>
+    </div>
+    <div class="frame"><div class="frame-clip">
+      <div class="inner h2-bar">
+        <a href="#" class="logo"><div class="logo-mark">N</div><div class="logo-txt"><strong>নিবাস<span>.</span></strong></div></a>
+        <nav class="h2-nav">
+          <a href="#" class="active">হোম</a><a href="#">সব পণ্য</a><a href="#">আসবাব</a><a href="#">আলো</a><a href="#">ডেকোর</a><a href="#" class="hot">অফার জোন</a>
+        </nav>
+        <div class="h2-right">
+          <button class="h2-ic" onclick="showToast('সার্চ মডাল ওপেন হবে')" aria-label="খুঁজুন">🔍</button>
+          <button class="h2-ic" onclick="showToast('কাস্টমার অ্যাকাউন্ট')" aria-label="অ্যাকাউন্ট">👤</button>
+          <button class="h2-cart-pill" onclick="showToast('কার্ট ড্রয়ার')">🛒 কার্ট · ২</button>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ==================== HEADER V3 ==================== -->
+  <section class="variant-card">
+    <div class="v-label-row">
+      <div class="v-label-left">
+        <span class="v-num">Header V3</span>
+        <strong>Luxury Centered Logo Editorial</strong>
+        <span>টপ অ্যানাউন্সমেন্ট + মাঝখানে লোগো + পরিচ্ছন্ন ক্যাটাগরি লাইন (বুটিকে/হোম ডেকোর স্টাইল)</span>
+      </div>
+      <button class="pick-btn" onclick="pick(this, 'Header V3')">পছন্দ করুন</button>
+    </div>
+    <div class="frame"><div class="frame-clip">
+      <div class="h3-announce">✨ সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · ৳২৫,০০০+ অর্ডারে ফ্রি ডেলিভারি</div>
+      <div class="inner h3-mid">
+        <div class="h3-left">
+          <button class="h3-search-mini" onclick="showToast('সার্চ বার')">🔍 খুঁজুন</button>
+          <span class="hide-m">📞 ০৯৬১২-০০০০০০</span>
+        </div>
+        <a href="#" class="logo"><div class="logo-txt" style="text-align:center"><strong style="font-size:24px;letter-spacing:.04em">নিবাস<span>.</span></strong><small>CURATED LIVING</small></div></a>
+        <div class="h3-right">
+          <button class="h2-ic" aria-label="উইশলিস্ট">♡</button>
+          <button class="h2-ic" aria-label="অ্যাকাউন্ট">👤</button>
+          <button class="h2-cart-pill" style="background:var(--brand)">কার্ট (২)</button>
+        </div>
+      </div>
+      <nav class="h3-bottom">
+        <a href="#">নতুন এসেছে</a><a href="#">আসবাব</a><a href="#">আলো ও ল্যাম্প</a><a href="#">হোম ডেকোর</a><a href="#">গিফট সেট</a><a href="#" style="color:var(--brand-hover)">বিশেষ অফার</a>
+      </nav>
+    </div></div>
+  </section>
+
+  <!-- ==================== HEADER V4 ==================== -->
+  <section class="variant-card">
+    <div class="v-label-row">
+      <div class="v-label-left">
+        <span class="v-num">Header V4</span>
+        <strong>Mega-Menu + Category Search</strong>
+        <span>বড় ইনভেন্টরির জন্য ক্যাটাগরি সিলেক্টর সার্চ + ক্লিকেবল ড্রপডাউন মেগা-মেনু</span>
+      </div>
+      <button class="pick-btn" onclick="pick(this, 'Header V4')">পছন্দ করুন</button>
+    </div>
+    <div class="frame">
+      <div class="inner h4-top">
+        <a href="#" class="logo"><div class="logo-mark">N</div><div class="logo-txt"><strong>নিবাস<span>.</span></strong><small>Living Store</small></div></a>
+        <div class="h4-search">
+          <select aria-label="ক্যাটাগরি"><option>সব ক্যাটাগরি</option><option>আসবাব</option><option>আলো</option><option>ফ্যাশন</option></select>
+          <input type="search" placeholder="প্রোডাক্ট বা ব্র্যান্ডের নাম লিখুন..." />
+          <button>খুঁজুন</button>
+        </div>
+        <div class="h2-right">
+          <button class="pick-btn" style="padding:8px 14px">লগইন</button>
+          <button class="h2-cart-pill" style="background:var(--brand)">🛒 ৳২২,৭০০</button>
+        </div>
+      </div>
+      <div class="h4-nav-bar" style="border-radius:0 0 17px 17px">
+        <div class="inner h4-nav-inner">
+          <button class="h4-mega-btn" onclick="document.getElementById('megaDrop').classList.toggle('open')">☰ সব ক্যাটাগরি ▾</button>
+          <nav class="h4-links">
+            <a href="#">হোম</a><a href="#">ফ্ল্যাশ সেল</a><a href="#">বেস্ট সেলার</a><a href="#">অর্ডার ট্র্যাক</a><a href="#">যোগাযোগ</a>
+          </nav>
+          <span class="h4-hotline">📞 হটলাইন: ০৯৬১২-০০০০০০</span>
+        </div>
+        <div class="h4-mega-drop" id="megaDrop">
+          <a href="#">আসবাব ও চেয়ার <span>›</span></a>
+          <a href="#">আলো ও টেবিল ল্যাম্প <span>›</span></a>
+          <a href="#">হোম ডেকোর <span>›</span></a>
+          <a href="#">ফ্যাশন ও লাইফস্টাইল <span>›</span></a>
+          <a href="#">ইলেকট্রনিকস <span>›</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HEADER V5 ==================== -->
+  <section class="variant-card">
+    <div class="v-label-row">
+      <div class="v-label-left">
+        <span class="v-num">Header V5</span>
+        <strong>Dark Forest Glass Editorial</strong>
+        <span>বোল্ড ডিপ-ফরেস্ট ডার্ক হেডার + গ্লাস সার্চ + অরেঞ্জ CTA (হাই-কনট্রাস্ট প্রিমিয়াম লুক)</span>
+      </div>
+      <button class="pick-btn" onclick="pick(this, 'Header V5')">পছন্দ করুন</button>
+    </div>
+    <div class="frame"><div class="frame-clip h5-wrap">
+      <div class="inner h5-bar">
+        <a href="#" class="logo"><div class="logo-mark">N</div><div class="logo-txt"><strong style="color:#fff">নিবাস<span>.</span></strong><small style="color:rgba(255,255,255,.55)">SIGNATURE</small></div></a>
+        <nav class="h5-nav">
+          <a href="#" class="active">হোম</a><a href="#">সব পণ্য</a><a href="#">আসবাব</a><a href="#">আলো</a><a href="#">অফার</a>
+        </nav>
+        <div class="h5-search">
+          <span style="opacity:.7">🔍</span>
+          <input type="search" placeholder="পণ্য খুঁজুন..." />
+        </div>
+        <div class="h5-right">
+          <button class="h5-ic" aria-label="অ্যাকাউন্ট">👤</button>
+          <button class="h5-cart">🛒 কার্ট (২)</button>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function setDev(mode) {
+  document.getElementById('btnDesk').classList.toggle('active', mode === 'desktop');
+  document.getElementById('btnMob').classList.toggle('active', mode === 'mobile');
+  document.getElementById('stack').classList.toggle('mobile', mode === 'mobile');
+}
+function pick(btn, name) {
+  btn.classList.toggle('picked');
+  btn.textContent = btn.classList.contains('picked') ? '✓ নির্বাচিত' : 'পছন্দ করুন';
+  showToast(`${name} সিলেক্ট করা হয়েছে`);
+}
+let tmr;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(tmr);
+  tmr = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>

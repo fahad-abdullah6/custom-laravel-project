@@ -3,6 +3,8 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Schedule;
+use App\Services\PurchaseTracking;
 
 Artisan::command('shop:owner {email}', function () {
     $password = $this->secret('Choose a password (at least 12 characters)');
@@ -12,3 +14,10 @@ Artisan::command('shop:owner {email}', function () {
     User::create($data + ['name' => 'Store owner']);
     $this->info('Owner created.');
 });
+
+Artisan::command('tracking:send', function () {
+    app(PurchaseTracking::class)->sendPending();
+    $this->info('Pending tracking events processed.');
+});
+
+Schedule::command('tracking:send')->everyMinute()->withoutOverlapping();

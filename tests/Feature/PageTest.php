@@ -26,4 +26,19 @@ class PageTest extends TestCase
         $this->putJson('/admin/pages/home', $data)->assertNoContent();
         $this->get('/p/home')->assertSee('Summer')->assertDontSee('Winter');
     }
+
+    public function test_owner_can_publish_multiple_landing_pages(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (['eid-offer', 'winter-sale'] as $slug) {
+            $this->putJson('/admin/pages/'.$slug, [
+                'title' => $slug,
+                'sections' => [['type' => 'hero', 'variant' => 5, 'heading' => $slug,
+                    'body' => '', 'hidden' => false]],
+                'publish' => true,
+            ])->assertNoContent();
+            $this->get('/p/'.$slug)->assertOk()->assertSee($slug);
+        }
+        $this->getJson('/admin/pages')->assertJsonCount(2, 'data');
+    }
 }

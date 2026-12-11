@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header Variants Preview (V1 & V2) · নিবাস (Nibas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f6f3;
+    --surface: #ffffff;
+    --subtle: #f3f4f6;
+    --forest: #0c241e;
+    --emerald: #0f8a4b;
+    --ink: #111827;
+    --ink-2: #4b5563;
+    --muted: #6b7280;
+    --brand: #f97316;
+    --brand-hover: #ea580c;
+    --border: rgba(17, 24, 39, 0.08);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    padding-bottom: 60px; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+
+  .top-note {
+    background: #111827; color: #e5e7eb; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 13px;
+  }
+  .accent-pills { display: flex; align-items: center; gap: 8px; }
+  .ac-btn {
+    padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+    background: transparent; color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .ac-btn.active { background: #fff; color: #111827; }
+
+  .demo-wrap { max-width: 1320px; margin: 28px auto; padding: 0 16px; display: grid; gap: 36px; }
+  .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .label-row strong { font-size: 15px; font-weight: 800; }
+  .label-row span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .frame {
+    border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
+    box-shadow: 0 18px 44px -18px rgba(17, 24, 39, 0.14); background: #fff;
+  }
+
+  /* =====================================================================
+     HEADER V2 — Clean Airy White + Nav Links + Outlined Pill Search + Circle Icons
+     ===================================================================== */
+  .h2 { --h2-accent: #0f8a4b; background: #fff; }
+  .h2.orange { --h2-accent: #f97316; }
+
+  .h2-top {
+    border-bottom: 1px solid var(--border);
+  }
+  .h2-top-inner {
+    max-width: 1260px; margin: auto; padding: 0 22px; height: 82px;
+    display: flex; align-items: center; justify-content: space-between; gap: 22px;
+  }
+  .h2-left { display: flex; align-items: center; gap: 28px; flex-shrink: 0; }
+  .h2-logo { display: inline-flex; align-items: center; gap: 9px; }
+  .h2-logo-mark {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--h2-accent); color: #fff;
+    display: grid; place-items: center;
+  }
+  .h2-logo strong { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .h2-logo strong span { color: var(--h2-accent); }
+
+  .h2-primary-nav { display: flex; align-items: center; gap: 22px; }
+  .h2-primary-nav a {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 15px; font-weight: 600; color: var(--ink-2);
+    transition: color 0.18s;
+  }
+  .h2-primary-nav a:hover, .h2-primary-nav a.active { color: var(--h2-accent); font-weight: 700; }
+  .h2-new-pill {
+    padding: 2px 7px; border-radius: 6px; background: #fee2e2; color: #dc2626;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+  }
+
+  /* Pill Search with Crisp Accent Outline */
+  .h2-search {
+    flex: 1; max-width: 410px; display: flex; align-items: center;
+    background: #fff; border: 1.5px solid var(--h2-accent);
+    border-radius: 999px; padding: 4px 5px 4px 18px;
+    transition: box-shadow 0.2s var(--ease);
+  }
+  .h2-search:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--h2-accent) 14%, transparent); }
+  .h2-search input {
+    flex: 1; min-width: 0; border: 0; background: transparent;
+    font-size: 14px; color: var(--ink); padding: 7px 0; outline: none;
+  }
+  .h2-search button {
+    width: 36px; height: 36px; border-radius: 50%; border: 0;
+    background: var(--subtle); color: var(--ink-2);
+    display: grid; place-items: center; transition: all 0.18s;
+  }
+  .h2-search button:hover { background: var(--h2-accent); color: #fff; }
+
+  /* Right Circular Outlined Icon Actions */
+  .h2-actions { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+  .h2-act {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    border: 0; background: transparent; padding: 0; color: var(--muted);
+    font-size: 11.5px; font-weight: 600; transition: color 0.18s;
+  }
+  .h2-act:hover { color: var(--h2-accent); }
+  .h2-circle {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1.4px solid color-mix(in srgb, var(--h2-accent) 55%, transparent);
+    background: #fff; color: var(--ink);
+    display: grid; place-items: center; transition: all 0.2s var(--ease);
+  }
+  .h2-act:hover .h2-circle {
+    background: var(--h2-accent); border-color: var(--h2-accent); color: #fff;
+    transform: translateY(-1px);
+  }
+  .h2-badge {
+    position: absolute; top: -3px; right: -2px; min-width: 17px; height: 17px;
+    padding: 0 4px; border-radius: 999px; background: var(--h2-accent); color: #fff;
+    font-size: 10px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff;
+  }
+
+  /* Row 2: Centered Clean White Category Strip */
+  .h2-cats {
+    background: #fff;
+    box-shadow: 0 4px 12px -8px rgba(17, 24, 39, 0.1);
+  }
+  .h2-cats-inner {
+    max-width: 1260px; margin: auto; padding: 0 22px;
+    display: flex; align-items: center; justify-content: center; gap: 28px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .h2-cats-inner::-webkit-scrollbar { display: none; }
+  .h2-cats-inner a {
+    white-space: nowrap; padding: 14px 2px; font-size: 14.5px; font-weight: 700;
+    color: var(--ink); position: relative; transition: color 0.18s;
+  }
+  .h2-cats-inner a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
+    background: var(--h2-accent); border-radius: 999px; transform: scaleX(0);
+    transition: transform 0.2s var(--ease);
+  }
+  .h2-cats-inner a:hover { color: var(--h2-accent); }
+  .h2-cats-inner a:hover::after { transform: scaleX(1); }
+
+  /* =====================================================================
+     HEADER V1 (For Comparison)
+     ===================================================================== */
+  .h1-top {
+    max-width: 1260px; margin: auto; padding: 0 22px; height: 74px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .h1-nav { background: var(--forest); color: #fff; padding: 0 22px; }
+  .h1-nav-inner { max-width: 1260px; margin: auto; display: flex; gap: 18px; overflow-x: auto; }
+  .h1-nav-inner a { white-space: nowrap; padding: 11px 6px; font-size: 13.5px; font-weight: 500; opacity: 0.9; }
+
+  @media (max-width: 960px) {
+    .h2-primary-nav { display: none; }
+    .h2-top-inner { height: auto; flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
+    .h2-search { order: 3; flex-basis: 100%; max-width: none; }
+    .h2-cats-inner { justify-content: flex-start; gap: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-note">
+  <div><strong>Header V2 Preview</strong> — আপনার রেফারেন্স অনুযায়ী ক্লিন এয়ারি হোয়াইট হেডার + সার্কেল আইকন</div>
+  <div class="accent-pills">
+    <span>অ্যাকসেন্ট রঙ টেস্ট করুন:</span>
+    <button class="ac-btn active" id="btnGreen" onclick="setAccent('green')">এমারাল্ড গ্রিন (রেফারেন্স)</button>
+    <button class="ac-btn" id="btnOrange" onclick="setAccent('orange')">নিবাস অরেঞ্জ</button>
+  </div>
+</div>
+
+<div class="demo-wrap">
+  <!-- HEADER V2 -->
+  <div>
+    <div class="label-row">
+      <strong>Header V2 (নতুন — রেফারেন্স স্টাইল)</strong>
+      <span>হোয়াইট ক্লিন লেআউট · আউটলাইন সার্চ পিল · সার্কেল আইকন বাটন · সেন্টার্ড ক্যাটাগরি বার</span>
+    </div>
+    <div class="frame">
+      <header class="h2" id="headerV2">
+        <div class="h2-top">
+          <div class="h2-top-inner">
+            <div class="h2-left">
+              <a href="#" class="h2-logo">
+                <div class="h2-logo-mark">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                <strong>নিবাস<span>.</span></strong>
+              </a>
+
+              <nav class="h2-primary-nav">
+                <a href="#" class="active">হোম</a>
+                <a href="#">ব্লগ</a>
+                <a href="#">শপ</a>
+                <a href="#">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>
+                  অফার্স <span class="h2-new-pill">NEW</span>
+                </a>
+              </nav>
+            </div>
+
+            <form class="h2-search" onsubmit="event.preventDefault()">
+              <input type="search" placeholder="পণ্য খুঁজুন..." />
+              <button type="submit" aria-label="খুঁজুন">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+            </form>
+
+            <div class="h2-actions">
+              <button class="h2-act">
+                <span class="h2-badge">2</span>
+                <span class="h2-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                </span>
+                <span>কার্ট</span>
+              </button>
+              <button class="h2-act">
+                <span class="h2-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </span>
+                <span>ট্র্যাক অর্ডার</span>
+              </button>
+              <button class="h2-act">
+                <span class="h2-circle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <span>সাইন ইন</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="h2-cats" aria-label="ক্যাটাগরি">
+          <div class="h2-cats-inner">
+            <a href="#">আসবাব</a>
+            <a href="#">আলো ও ল্যাম্প</a>
+            <a href="#">হোম ডেকোর</a>
+            <a href="#">ফ্যাশন</a>
+            <a href="#">ইলেকট্রনিকস</a>
+            <a href="#">স্পোর্টস</a>
+            <a href="#">কম্বো প্যাক</a>
+            <a href="#">গিফট সেট</a>
+          </div>
+        </nav>
+      </header>
+    </div>
+  </div>
+
+  <!-- HEADER V1 (Comparison) -->
+  <div>
+    <div class="label-row">
+      <strong>Header V1 (আগের স্টাইল — তুলনার জন্য)</strong>
+      <span>ডার্ক ফরেস্ট ক্যাটাগরি বার · অরেঞ্জ অ্যাকসেন্ট</span>
+    </div>
+    <div class="frame">
+      <div class="h1-top">
+        <strong style="font-size:20px;font-weight:800">নিবাস<span style="color:var(--brand)">.</span></strong>
+        <div style="flex:1;max-width:460px;background:#f4f4f1;border-radius:999px;padding:9px 16px;font-size:13.5px;color:var(--muted)">কোন পণ্যটি খুঁজছেন?</div>
+        <div style="display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--ink-2)"><span>ট্র্যাক অর্ডার</span><span>অ্যাকাউন্ট</span><span>কার্ট (২)</span></div>
+      </div>
+      <div class="h1-nav">
+        <div class="h1-nav-inner">
+          <a href="#" style="color:#fdba74;font-weight:700">অফার জোন</a><a href="#">সব পণ্য</a><a href="#">আসবাব</a><a href="#">আলো ও ল্যাম্প</a><a href="#">ফ্যাশন</a><a href="#">ইলেকট্রনিকস</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function setAccent(mode) {
+  document.getElementById('headerV2').classList.toggle('orange', mode === 'orange');
+  document.getElementById('btnGreen').classList.toggle('active', mode === 'green');
+  document.getElementById('btnOrange').classList.toggle('active', mode === 'orange');
+}
+</script>
+</body>
+</html>
