@@ -26,3 +26,9 @@ php artisan serve --port=3000
 Open /admin, sign in, publish a product, then open the storefront and place a COD order. The order and remaining stock are stored in the database. For MySQL set the DB_CONNECTION and database credentials before migrating. For deployment configure HTTPS, APP_URL, APP_ENV=production and APP_DEBUG=false. Only storage/ and bootstrap/cache/ require application write access. Include the exported dashboard in the deployment package.
 
 Run `php artisan test` after configuring the development application key. The feature tests use an isolated SQLite database.
+
+## Store integrations
+
+Each installation uses its own `.env` and database. Fill in the SSLCommerz, Steadfast, Meta, and TikTok variables listed in `.env.example` for that store. Empty tracking IDs and tokens keep those providers disabled. `SSLCOMMERZ_LIVE=false` uses the SSLCommerz sandbox. Set `APP_URL` to the public HTTPS store URL for payment callbacks and tracking event URLs.
+
+Purchase events are sent when a cash on delivery order is accepted or an online payment is verified. Failed Meta and TikTok Events API requests remain in `tracking_events` for retry. Configure Laravel's scheduler on the server to run `php artisan schedule:run` every minute. The command `php artisan tracking:send` also processes pending events manually.

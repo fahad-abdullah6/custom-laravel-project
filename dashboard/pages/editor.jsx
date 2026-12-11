@@ -1,56 +1,252 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 
+const SECTION_TYPES = [
+  { value: 'hero', label: 'Hero Slider' },
+  { value: 'categories', label: 'Categories' },
+  { value: 'featured', label: 'Featured Products' },
+  { value: 'best-selling', label: 'Best Selling' },
+  { value: 'all-products', label: 'All Products' },
+  { value: 'banner', label: 'Promo Banner' },
+  { value: 'faq', label: 'FAQ' },
+  { value: 'testimonial', label: 'Customer Review' },
+];
+
+const VARIANT_LABELS = {
+  hero: ['V1 · Bento Split', 'V2 · Full Editorial', 'V3 · 50/50 Split', 'V4 · Centered Lookbook', 'V5 · 3-Card Mosaic'],
+  categories: ['V1 · Scroll Cards', 'V2 · Circular Row', 'V3 · Bento Tiles', 'V4 · Pill Chips', 'V5 · Image Tiles'],
+  featured: ['V1 · 2×2 Deals', 'V2 · 4-Col Ranked', 'V3 · Dark Highlight', 'V4 · 3-Col Large', 'V5 · 5-Col Dense'],
+  'best-selling': ['V1 · 2×2 Deals', 'V2 · Top Ranked', 'V3 · Dark Highlight', 'V4 · 3-Col Large', 'V5 · 5-Col Classic'],
+  'all-products': ['V1 · 2×2 Deals', 'V2 · 4-Col Grid', 'V3 · Dark Band', 'V4 · 3-Col Editorial', 'V5 · 5-Col Catalog'],
+  banner: ['V1 · Classic', 'V2 · Soft', 'V3 · Dark', 'V4 · Centered', 'V5 · Split'],
+  faq: ['V1 · Accordion', 'V2 · Minimal', 'V3 · Card', 'V4 · Bordered', 'V5 · Compact'],
+  testimonial: ['V1 · Classic', 'V2 · Minimal', 'V3 · Dark', 'V4 · Centered', 'V5 · Card'],
+};
+
 const empty = { title: '', sections: [] };
+
 export default function Editor() {
   const [slug, setSlug] = useState('home');
   const [page, setPage] = useState(empty);
+  const [categories, setCategories] = useState([]);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [device, setDevice] = useState('desktop');
   const [csrf, setCsrf] = useState('');
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState('');
+
   async function load(key) {
     setBusy(true);
     try {
       if (!/^[a-z0-9-]{1,100}$/.test(key)) throw new Error('URL-এ ছোট ইংরেজি অক্ষর, সংখ্যা ও হাইফেন ব্যবহার করুন।');
-      const response = await fetch('/admin/pages/' + key, {headers:{Accept:'application/json'}});
+      const response = await fetch('/admin/pages/' + key, { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('পেজ খোলা যায়নি।');
-      setPage(await response.json()); setActive(key); setSlug(key); setFeedback('');
-    } catch(e) {setFeedback(e.message);} finally {setBusy(false);}
+      const json = await response.json();
+      setCategories(json.available_categories || []);
+      setPage({ title: json.title || (key === 'home' ? 'হোমপেজ' : key), sections: json.sections || [] });
+      setActive(key);
+      setSlug(key);
+      setSelectedIdx(0);
+      setFeedback('');
+    } catch (e) { setFeedback(e.message); } finally { setBusy(false); }
   }
+
   useEffect(() => {
-    fetch('/admin/data',{headers:{Accept:'application/json'}}).then(async r=>{
-      if(r.status===401){ location.assign('/login');return; }
-      if(!r.ok) throw new Error('লগইন যাচাই করা যায়নি।');
+    fetch('/admin/data', { headers: { Accept: 'application/json' } }).then(async r => {
+      if (r.status === 401) { location.assign('/login'); return; }
+      if (!r.ok) throw new Error('লগইন যাচাই করা যায়নি।');
       setCsrf((await r.json()).csrf);
       await load(new URLSearchParams(location.search).get('slug') || 'home');
-    }).catch(e=>setFeedback(e.message));
+    }).catch(e => setFeedback(e.message));
   }, []);
-  function update(sections) {setPage({...page,sections});}
-  function edit(i,values) {update(page.sections.map((section,j)=>i===j?{...section,...values}:section));}
-  function move(from,to) {
-    if(to<0 || to>=page.sections.length)return;
-    const sections=page.sections.slice(); sections.splice(to,0,sections.splice(from,1)[0]); update(sections);
+
+  function update(sections) { setPage({ ...page, sections }); }
+  function edit(i, values) { update(page.sections.map((section, j) => i === j ? { ...section, ...values } : section)); }
+  function move(from, to) {
+    if (to < 0 || to >= page.sections.length) return;
+    const sections = page.sections.slice();
+    sections.splice(to, 0, sections.splice(from, 1)[0]);
+    update(sections);
+    setSelectedIdx(to);
   }
+  function addSection(type = 'hero') {
+    const next = [...page.sections, { type, variant: 1, heading: 'নতুন সেকশন', body: '', hidden: false, link_url: '/shop', cta_label: 'সব দেখুন', limit: 4 }];
+    update(next);
+    setSelectedIdx(next.length - 1);
+  }
+
   async function save(publish) {
     setBusy(true);
     try {
-      const response=await fetch('/admin/pages/'+active,{method:'PUT',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({...page,publish})});
-      if(!response.ok) throw new Error((await response.json()).message);
-      setFeedback(publish?'প্রকাশিত হয়েছে।':'খসড়া সংরক্ষিত হয়েছে।');
-    } catch(e){setFeedback(e.message);} finally{setBusy(false);}
+      const response = await fetch('/admin/pages/' + active, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+        body: JSON.stringify({ ...page, publish }),
+      });
+      if (!response.ok) throw new Error((await response.json()).message);
+      setFeedback(publish ? 'হোমপেজ প্রকাশিত হয়েছে!' : 'খসড়া সংরক্ষিত হয়েছে।');
+    } catch (e) { setFeedback(e.message); } finally { setBusy(false); }
   }
-  return <main><Head><title>পেজ এডিটর</title><link rel="stylesheet" href="/shop.css"/><link rel="stylesheet" href="/typography.css"/></Head><a href="/admin">ড্যাশবোর্ড</a><h1>পেজ এডিটর</h1>
-    <label>পেজ URL<input value={slug} onChange={e=>setSlug(e.target.value)}/></label><button disabled={busy} onClick={()=>load(slug)}>পেজ খুলুন বা তৈরি করুন</button>
-    <p role="status">{feedback}</p>{active && <fieldset disabled={busy}><legend>{active}</legend>
-    <label>শিরোনাম<input value={page.title} onChange={e=>setPage({...page,title:e.target.value})}/></label>
-    {page.sections.map((s,i)=><article key={i} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',String(i))} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(from)&&from>=0&&from<page.sections.length)move(from,i);}}>
-      <label>সেকশন<select value={s.type} onChange={e=>edit(i,{type:e.target.value})}>{['hero','banner','faq','testimonial'].map(t=><option key={t}>{t}</option>)}</select></label>
-      <label>ডিজাইন<select value={s.variant} onChange={e=>edit(i,{variant:Number(e.target.value)})}>{[1,2,3,4,5].map(v=><option key={v}>{v}</option>)}</select></label>
-      <label>শিরোনাম<input value={s.heading} onChange={e=>edit(i,{heading:e.target.value})}/></label>
-      <label>লেখা<textarea value={s.body||''} onChange={e=>edit(i,{body:e.target.value})}/></label>
-      <button onClick={()=>move(i,i-1)}>উপরে</button> <button onClick={()=>move(i,i+1)}>নিচে</button> <button onClick={()=>edit(i,{hidden:!s.hidden})}>{s.hidden?'দেখান':'লুকান'}</button> <button onClick={()=>update([...page.sections,{...s}])}>কপি</button> <button onClick={()=>update(page.sections.filter((_,j)=>j!==i))}>মুছুন</button>
-    </article>)}
-    <p><button onClick={()=>update([...page.sections,{type:'hero',variant:1,heading:'',body:'',hidden:false}])}>সেকশন যোগ করুন</button></p>
-    <button onClick={()=>save(false)}>খসড়া সংরক্ষণ</button> <a href={'/admin/preview/'+active}>সংরক্ষিত প্রিভিউ</a> <button onClick={()=>save(true)}>প্রকাশ</button> <a href={active==='home'?'/':'/p/'+active}>লাইভ পেজ</a></fieldset>}</main>;
+
+  const current = page.sections[selectedIdx] || null;
+  const presetLinks = [
+    { label: 'অফার জোন (/shop?offer=1)', url: '/shop?offer=1' },
+    { label: 'সব পণ্য (/shop)', url: '/shop' },
+    ...categories.map(c => ({ label: `${c} (/category/${c})`, url: `/category/${encodeURIComponent(c)}` })),
+  ];
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#f3f4f6', fontFamily: 'Inter, "Nibas Bengali", system-ui, sans-serif' }}>
+      <Head>
+        <title>ভিজ্যুয়াল পেজ এডিটর</title>
+        <link rel="stylesheet" href="/typography.css" />
+      </Head>
+
+      {/* Top Toolbar */}
+      <header style={{ height: 58, background: '#fff', borderBottom: '1px solid #e5e7eb', padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <a href="/admin" style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #d1d5db', textDecoration: 'none', color: '#374151', fontSize: 13, fontWeight: 700 }}>← ড্যাশবোর্ড</a>
+          <strong style={{ fontSize: 15 }}>ভিজ্যুয়াল পেজ এডিটর</strong>
+          <input value={slug} onChange={e => setSlug(e.target.value)} style={{ width: 120, padding: '5px 9px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
+          <button disabled={busy} onClick={() => load(slug)} style={{ padding: '6px 11px', borderRadius: 8, border: '1px solid #d1d5db', background: '#f9fafb', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>খুলুন</button>
+        </div>
+
+        <div style={{ display: 'flex', gap: 4, background: '#f3f4f6', padding: 3, borderRadius: 9 }}>
+          <button onClick={() => setDevice('desktop')} style={{ padding: '5px 11px', borderRadius: 7, border: 0, background: device === 'desktop' ? '#fff' : 'transparent', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>🖥️ ডেস্কটপ</button>
+          <button onClick={() => setDevice('mobile')} style={{ padding: '5px 11px', borderRadius: 7, border: 0, background: device === 'mobile' ? '#fff' : 'transparent', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>📱 মোবাইল</button>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {feedback && <span role="status" style={{ fontSize: 12.5, fontWeight: 700, color: '#059669' }}>{feedback}</span>}
+          <button disabled={busy} onClick={() => save(false)} style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid #d1d5db', background: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>খসড়া সংরক্ষণ</button>
+          <button disabled={busy} onClick={() => save(true)} style={{ padding: '7px 16px', borderRadius: 9, border: 0, background: '#f97316', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>প্রকাশ করুন</button>
+        </div>
+      </header>
+
+      {/* Main Split Workspace */}
+      {active && (
+        <div style={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', minHeight: 'calc(100vh - 58px)' }}>
+          {/* Left Panel */}
+          <aside style={{ background: '#fff', borderRight: '1px solid #e5e7eb', padding: 16, overflowY: 'auto', display: 'grid', gap: 18, alignContent: 'start' }}>
+            <div>
+              <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                পেজ শিরোনাম
+                <input value={page.title} onChange={e => setPage({ ...page, title: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 14 }} />
+              </label>
+            </div>
+
+            {/* Section Stack */}
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontSize: 11.5, fontWeight: 800, color: '#6b7280', textTransform: 'uppercase' }}>সেকশন লিস্ট</span>
+                <button type="button" onClick={() => addSection('hero')} style={{ padding: '4px 10px', borderRadius: 8, border: '1px solid #fed7aa', background: '#fff7ed', color: '#ea580c', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>+ সেকশন যোগ</button>
+              </div>
+              <div style={{ display: 'grid', gap: 7 }}>
+                {page.sections.map((s, i) => (
+                  <div key={i} onClick={() => setSelectedIdx(i)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '9px 11px', borderRadius: 11, border: selectedIdx === i ? '1.5px solid #f97316' : '1px solid #e5e7eb', background: selectedIdx === i ? '#fff7ed' : '#f9fafb', opacity: s.hidden ? 0.5 : 1, cursor: 'pointer' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <span style={{ padding: '2px 7px', borderRadius: 6, background: selectedIdx === i ? '#f97316' : '#0c241e', color: '#fff', fontSize: 10.5, fontWeight: 800 }}>V{s.variant}</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.heading || s.type}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 3 }} onClick={e => e.stopPropagation()}>
+                      <button type="button" onClick={() => move(i, i - 1)} style={{ padding: '2px 6px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}>↑</button>
+                      <button type="button" onClick={() => move(i, i + 1)} style={{ padding: '2px 6px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}>↓</button>
+                      <button type="button" onClick={() => edit(i, { hidden: !s.hidden })} style={{ padding: '2px 6px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}>{s.hidden ? '🚫' : '👁'}</button>
+                      <button type="button" onClick={() => { update(page.sections.filter((_, j) => j !== i)); setSelectedIdx(0); }} style={{ padding: '2px 6px', borderRadius: 6, border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer' }}>×</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Selected Section Visual Variant Picker + Custom Link Box */}
+            {current && (
+              <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 16, display: 'grid', gap: 14 }}>
+                <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                  সেকশন টাইপ
+                  <select value={current.type} onChange={e => edit(selectedIdx, { type: e.target.value, variant: 1 })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }}>
+                    {SECTION_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  </select>
+                </label>
+
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: '#6b7280', marginBottom: 8 }}>৫টি ডিজাইন ভ্যারিয়েন্ট বেছে নিন</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    {[1, 2, 3, 4, 5].map(v => (
+                      <button key={v} type="button" onClick={() => edit(selectedIdx, { variant: v })} style={{ textAlign: 'left', padding: 10, borderRadius: 11, border: current.variant === v ? '1.5px solid #f97316' : '1px solid #d1d5db', background: current.variant === v ? '#fff7ed' : '#fff', cursor: 'pointer' }}>
+                        <strong style={{ display: 'block', fontSize: 12.5, color: current.variant === v ? '#ea580c' : '#111827' }}>
+                          {(VARIANT_LABELS[current.type] || [])[v - 1] || `Variant ${v}`}
+                        </strong>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                  সেকশন শিরোনাম
+                  <input value={current.heading} onChange={e => edit(selectedIdx, { heading: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
+                </label>
+
+                <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                  সাবটাইটেল / লেখা
+                  <textarea rows={2} value={current.body || ''} onChange={e => edit(selectedIdx, { body: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
+                </label>
+
+                {/* Category Link Preset Dropdown + Custom Link (URL) Box */}
+                <div style={{ padding: 12, borderRadius: 13, background: '#f9fafb', border: '1px solid #e5e7eb', display: 'grid', gap: 11 }}>
+                  <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#374151' }}>
+                    ক্যাটাগরি লিংক নির্বাচন করুন
+                    <select
+                      value={presetLinks.some(p => p.url === (current.link_url || '')) ? current.link_url : ''}
+                      onChange={e => { if (e.target.value) edit(selectedIdx, { link_url: e.target.value }); }}
+                      style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', background: '#fff', fontSize: 13.5 }}
+                    >
+                      <option value="">ক্যাটাগরি বেছে নিন...</option>
+                      {presetLinks.map(p => <option key={p.url} value={p.url}>{p.label}</option>)}
+                    </select>
+                  </label>
+
+                  <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#374151' }}>
+                    কাস্টম লিংক (URL)
+                    <input
+                      value={current.link_url || ''}
+                      onChange={e => edit(selectedIdx, { link_url: e.target.value })}
+                      placeholder="/shop?offer=1 অথবা https://..."
+                      style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', background: '#fff', fontSize: 13.5 }}
+                    />
+                  </label>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                    বাটন টেক্সট
+                    <input value={current.cta_label || ''} onChange={e => edit(selectedIdx, { cta_label: e.target.value })} placeholder="সব দেখুন" style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                    প্রোডাক্ট সংখ্যা
+                    <input type="number" min={1} max={20} value={current.limit || 4} onChange={e => edit(selectedIdx, { limit: Number(e.target.value) || 4 })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
+                  </label>
+                </div>
+              </div>
+            )}
+          </aside>
+
+          {/* Right Live Preview Frame */}
+          <section style={{ padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <a href={'/admin/preview/' + active} target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: '#ea580c', textDecoration: 'none' }}>সংরক্ষিত প্রিভিউ খুলুন ↗</a>
+              <span style={{ color: '#9ca3af' }}>·</span>
+              <a href={active === 'home' ? '/' : '/p/' + active} target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: '#0c241e', textDecoration: 'none' }}>লাইভ পেজ দেখুন ↗</a>
+            </div>
+            <iframe
+              title="Live Page Preview"
+              src={'/admin/preview/' + active}
+              style={{ width: device === 'mobile' ? 390 : '100%', maxWidth: 1120, height: 'calc(100vh - 120px)', border: '1px solid #d1d5db', borderRadius: 16, background: '#fff', transition: 'width .25s ease' }}
+            />
+          </section>
+        </div>
+      )}
+    </div>
+  );
 }

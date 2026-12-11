@@ -39,4 +39,40 @@ class FulfilmentTest extends TestCase
         $this->post('/admin/orders/'.$order->id.'/book')->assertConflict();
         Http::assertSentCount(5);
     }
+
+    public function test_cart_payment_uses_all_items_and_delivery_charge(): void
+    {
+        config(['commerce.ssl_store' => 'demo-store', 'commerce.ssl_password' => 'demo-password']);
+        Http::preventStrayRequests();
+        $first = DB::table('products')->insertGetId([
+            'name' => 'Cup', 'slug' => 'cup', 'price_paisa' => 15000, 'stock' => 2,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $second = DB::table('products')->insertGetId([
+            'name' => 'Plate', 'slug' => 'plate', 'price_paisa' => 20000, 'stock' => 2,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->post('/checkout', [
+            'customer' => 'Buyer', 'phone' => '01712345678', 'address' => 'Dhaka',
+            'city' => 'Dhaka', 'email' => 'buyer@example.com', 'delivery_area' => 'inside',
+            'payment_method' => 'online',
+            'items' => [['id' => $first, 'quantity' => 1], ['id' => $second, 'quantity' => 1]],
+        ])->assertSessionHas('payment_reference');
+        $order = DB::table('orders')->first();
+        Http::fake([
+            '*/gwprocess/*' => Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay']),
+            '*/validator/*' => Http::response([
+                'status' => 'VALID', 'tran_id' => substr(str_replace('-', '', $order->reference), 0, 30),
+                'currency' => 'BDT', 'amount' => '420.00',
+            ]),
+        ]);
+        $this->post('/payments/start/'.$order->reference)->assertRedirect('https://sandbox.sslcommerz.com/pay');
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'gwprocess')
+            && $request['total_amount'] === '420.00');
+        $this->post('/payments/confirm', [
+            'val_id' => 'demo', 'tran_id' => substr(str_replace('-', '', $order->reference), 0, 30),
+            'value_a' => $order->reference,
+        ])->assertOk();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid']);
+    }
 }

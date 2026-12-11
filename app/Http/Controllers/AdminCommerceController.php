@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class AdminCommerceController extends Controller
+{
+    public function incompleteOrders()
+    {
+        return response()->json(DB::table('orders')
+            ->where('payment_method', 'online')
+            ->where('payment_status', 'unpaid')
+            ->where('status', '!=', 'cancelled')
+            ->where('created_at', '<=', now()->subMinutes(10))
+            ->latest('id')->paginate(30));
+    }
+
+    public function abandonedCheckouts()
+    {
+        return response()->json(DB::table('checkout_drafts')
+            ->where('status', 'open')->whereNotNull('phone')
+            ->where('updated_at', '<=', now()->subMinutes(10))
+            ->latest('updated_at')->paginate(30));
+    }
+
+    public function trackingEvents()
+    {
+        return response()->json(DB::table('tracking_events')
+            ->select('id', 'order_id', 'provider', 'status', 'attempts', 'last_error', 'updated_at')
+            ->latest('id')->paginate(30));
+    }
+
+    public function updateProduct(Request $request, int $id)
+    {
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:160',
+            'description' => 'nullable|string|max:5000',
+            'category' => 'nullable|string|max:80',
+            'image_url' => 'nullable|url:https|max:2048',
+            'gallery' => 'sometimes|array|max:6',
+            'gallery.*' => 'required|url:https|max:2048',
+            'price_paisa' => 'sometimes|required|integer|min:1|max:1000000000',
+            'stock' => 'sometimes|required|integer|min:0|max:10000000',
+            'one_page_checkout' => 'sometimes|boolean',
+        ]);
+        abort_if($data === [], 422);
+        if (array_key_exists('gallery', $data)) {
+            $data['gallery'] = json_encode($data['gallery'], JSON_THROW_ON_ERROR);
+        }
+        abort_unless(DB::table('products')->where('id', $id)->exists(), 404);
+        $data['updated_at'] = now();
+        DB::table('products')->where('id', $id)->update($data);
+
+        return response()->json(DB::table('products')->where('id', $id)->first());
+    }
+
+    public function updateOrder(Request $request, int $id)
+    {
+        $data = $request->validate(['status' => 'required|in:pending,confirmed,cancelled']);
+        $order = DB::transaction(function () use ($id, $data) {
+            $order = DB::table('orders')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($order, 404);
+            if ($order->status === $data['status']) {
+                return $order;
+            }
+            if ($order->status === 'cancelled') {
+                throw ValidationException::withMessages(['status' => 'বাতিল অর্ডার পুনরায় চালু করা যাবে না।']);
+            }
+            if ($data['status'] === 'cancelled') {
+                if ($order->payment_status === 'paid' || $order->booking_status !== 'unbooked') {
+                    throw ValidationException::withMessages(['status' => 'পেমেন্ট বা কুরিয়ার বুকিংয়ের পরে সরাসরি বাতিল করা যাবে না।']);
+                }
+                $items = DB::table('order_items')->where('order_id', $id)->get();
+                if ($items->isEmpty()) {
+                    DB::table('products')->where('id', $order->product_id)->increment('stock', $order->quantity);
+                } else {
+                    foreach ($items as $item) {
+                        DB::table('products')->where('id', $item->product_id)->increment('stock', $item->quantity);
+                    }
+                }
+            }
+            DB::table('orders')->where('id', $id)->update(['status' => $data['status'], 'updated_at' => now()]);
+
+            return DB::table('orders')->where('id', $id)->first();
+        }, 3);
+
+        return response()->json($order);
+    }
+
+    public function invoice(int $id)
+    {
+        $order = DB::table('orders')->where('id', $id)->firstOrFail();
+        $items = DB::table('order_items')->where('order_id', $id)->get();
+
+        return response()->view('invoice', compact('order', 'items'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+}

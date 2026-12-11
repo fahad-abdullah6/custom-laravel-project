@@ -1,11 +1,20 @@
 <?php
 
 use App\Http\Controllers\FulfilmentController;
+use App\Http\Controllers\AdminCommerceController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ShopController::class, 'index']);
+Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
+Route::get('/category/{category}', [ShopController::class, 'category'])->name('category');
+Route::get('/cart', [ShopController::class, 'cart'])->name('cart');
+Route::get('/checkout', [ShopController::class, 'checkout'])->name('checkout');
+Route::post('/checkout/draft', [ShopController::class, 'saveCheckoutDraft'])->middleware('throttle:30,1');
+Route::post('/checkout', [ShopController::class, 'placeCartOrder'])->middleware('throttle:12,1');
+Route::get('/thank-you/{reference}', [ShopController::class, 'thankYou'])->name('thank-you');
+
 Route::post('/payments/start/{reference}', [FulfilmentController::class, 'payment'])->middleware('throttle:6,1');
 Route::post('/payments/confirm', [FulfilmentController::class, 'confirm'])->middleware('throttle:120,1');
 Route::post('/payments/incomplete', fn () => response('পেমেন্ট সম্পন্ন হয়নি।'));
@@ -16,6 +25,14 @@ Route::post('/products/{slug}/order', [ShopController::class, 'order'])->middlew
 Route::view('/login', 'login')->name('login');
 Route::post('/login', [ShopController::class, 'login'])->middleware('throttle:5,1');
 Route::middleware('auth')->group(function () {
+    Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
+    Route::get('/admin/checkouts/abandoned', [AdminCommerceController::class, 'abandonedCheckouts']);
+    Route::get('/admin/orders/incomplete', [AdminCommerceController::class, 'incompleteOrders']);
+    Route::get('/admin/pages', [PageController::class, 'index']);
+    Route::delete('/admin/pages/{pageSlug}', [PageController::class, 'destroy']);
+    Route::patch('/admin/products/{id}', [AdminCommerceController::class, 'updateProduct'])->whereNumber('id');
+    Route::patch('/admin/orders/{id}', [AdminCommerceController::class, 'updateOrder'])->whereNumber('id');
+    Route::get('/admin/orders/{id}/invoice', [AdminCommerceController::class, 'invoice'])->whereNumber('id');
     Route::post('/admin/orders/{id}/book', [FulfilmentController::class, 'book'])->whereNumber('id');
     Route::get('/admin/pages/{pageSlug}', [PageController::class, 'load']);
     Route::put('/admin/pages/{pageSlug}', [PageController::class, 'save']);
