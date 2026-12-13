@@ -69,9 +69,9 @@ export default function Dashboard() {
     window.scrollTo(0, 0);
   }
   const logout=<form method="post" action="/logout"><input type="hidden" name="_token" value={data.csrf}/><button>লগআউট</button></form>;
-  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/admin-ui.css?v=product-catalog-1"/><link rel="stylesheet" href="/typography.css"/></Head>
+  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/admin-ui.css?v=product-catalog-2"/><link rel="stylesheet" href="/typography.css"/></Head>
    <AdminOverview page={page} stats={data.stats} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
-    {page==="inventory"&&<ProductCatalog onNavigate={navigate}/>}
+    {page==="inventory"&&<ProductCatalog onNavigate={navigate} csrf={data.csrf}/>}
     {page==="new"&&<section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
     <label>ক্যাটাগরি<input name="category" maxLength="80"/></label><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
     <label>স্টক<input name="stock" type="number" min="0" required/></label>

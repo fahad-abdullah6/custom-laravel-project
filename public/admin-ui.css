@@ -259,3 +259,15 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ops-catalog-pages button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); }
 @media(max-width: 850px) { .ops-catalog-filters { grid-template-columns: repeat(2,minmax(0,1fr)); } .ops-catalog-filters input { grid-column: 1/-1; } }
 @media(max-width: 520px) { .ops-catalog-top, .ops-catalog-filters { padding: 14px; } .ops-catalog-filters { grid-template-columns: 1fr; } .ops-catalog-filters input { grid-column: auto; } .ops-catalog td, .ops-catalog th { padding-inline: 12px; } }
+
+.ops-product-name small { display:block; margin-top:3px; color:var(--muted); font-size:12px; }
+.ops-type { padding:5px 9px; border-radius:6px; background:#f1f3f1; color:#53635a; font-size:11px; font-weight:700; }
+.ops-actions { white-space:nowrap; }
+.ops-actions button { padding:7px 10px; margin-right:8px; border:1px solid var(--line); border-radius:7px; background:white; color:var(--ink); }
+.ops-edit-backdrop { position:fixed; inset:0; z-index:30; display:grid; place-items:center; padding:16px; background:#172c25a8; }
+.ops-edit-dialog { width:min(100%,480px); max-width:none; padding:24px; border-radius:16px; background:white; box-shadow:0 24px 70px #0003; }
+.ops-edit-dialog label { display:grid; gap:5px; margin:14px 0; font-weight:600; }
+.ops-edit-dialog input { width:100%; padding:10px 12px; border:1px solid #aebfb3; border-radius:8px; font:inherit; }
+.ops-edit-dialog > div { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+.ops-edit-dialog button { padding:10px 16px; border:1px solid var(--line); border-radius:8px; background:white; color:var(--ink); }
+.ops-edit-dialog button[type=submit], .ops-edit-dialog button:last-child { border-color:var(--orange); background:var(--orange); font-weight:700; }
