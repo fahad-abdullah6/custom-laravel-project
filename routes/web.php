@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/pages', [PageController::class, 'index']);
     Route::delete('/admin/pages/{pageSlug}', [PageController::class, 'destroy']);
     Route::patch('/admin/products/{id}', [AdminCommerceController::class, 'updateProduct'])->whereNumber('id');
+    Route::get('/admin/products', [AdminCommerceController::class, 'products']);
     Route::patch('/admin/orders/{id}', [AdminCommerceController::class, 'updateOrder'])->whereNumber('id');
     Route::get('/admin/orders/{id}/invoice', [AdminCommerceController::class, 'invoice'])->whereNumber('id');
     Route::post('/admin/orders/{id}/book', [FulfilmentController::class, 'book'])->whereNumber('id');

@@ -33,6 +33,32 @@ class AdminCommerceController extends Controller
             ->latest('id')->paginate(30));
     }
 
+    public function products(Request $request)
+    {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:160',
+            'stock' => 'nullable|in:all,available,low,out',
+            'category' => 'nullable|string|max:80',
+        ]);
+        $query = DB::table('products')->select('id', 'name', 'slug', 'category', 'image_url', 'price_paisa', 'stock', 'one_page_checkout');
+        if ($search = trim($filters['q'] ?? '')) {
+            $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%');
+        }
+        if ($category = $filters['category'] ?? null) {
+            $query->where('category', $category);
+        }
+        match ($filters['stock'] ?? 'all') {
+            'available' => $query->where('stock', '>', 3),
+            'low' => $query->whereBetween('stock', [1, 3]),
+            'out' => $query->where('stock', 0),
+            default => null,
+        };
+        return response()->json([
+            'products' => $query->orderByDesc('id')->paginate(20),
+            'categories' => DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function updateProduct(Request $request, int $id)
     {
         $data = $request->validate([
