@@ -424,7 +424,7 @@ main:has(> .nb-store) { max-width: none; padding: 0; margin: 0; }
   inset: 0;
   background: linear-gradient(180deg, rgba(17, 24, 39, 0.68) 0%, rgba(17, 24, 39, 0.18) 48%, rgba(17, 24, 39, 0.82) 100%);
 }
-.nb-hero-side > * { position: relative; z-index: 2; }
+.nb-hero-side > :not(img) { position: relative; z-index: 2; }
 .nb-side-tag {
   display: inline-block;
   width: fit-content;
@@ -1277,4 +1277,75 @@ main:has(> .nb-store) { max-width: none; padding: 0; margin: 0; }
   }
   .nb-float-cart:hover { transform: translateY(-2px); }
   .nb-float-cart [data-cart-total-mini] { display: none; }
+}
+
+/* Warm neutrals tie the catalogue surfaces to the interior photography. */
+.nb-store {
+  --bg-page: #f8f6f1;
+  --bg-subtle: #f0ede5;
+  --ink-primary: #252e29;
+  --ink-secondary: #49564d;
+  --ink-muted: #626b61;
+  --brand: #994622;
+  --brand-hover: #783519;
+  --brand-border: #dfc5b4;
+  --forest: #213f35;
+  --border: #e5e1d7;
+  --border-strong: #c7c9bf;
+}
+.nb-store :where(a, button, input, select):focus-visible {
+  outline: 3px solid #92532e;
+  outline-offset: 3px;
+}
+.nb-slide-content h1 {
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+.nb-slide-content p { line-height: 1.65; }
+.nb-hero-pill {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  color: #fff0d5;
+}
+.nb-hero-pill::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  margin-inline-end: 4px;
+  background: currentColor;
+}
+.nb-hero-cta, .nb-hero-cta:hover {
+  background: #fff5e4;
+  color: #293c31;
+  box-shadow: 0 3px 12px #17241d26;
+}
+.nb-side-tag { background: #28392ee6; }
+.nb-card {
+  padding: clamp(8px, 1vw, 14px);
+  box-shadow: 0 2px 6px #322c2008;
+}
+.nb-card:hover { border-color: #cbb9a6; }
+.nb-card-title {
+  line-height: 1.55;
+  min-height: 3.1em;
+}
+.nb-card-price strong { color: var(--forest); }
+.nb-card-cta {
+  min-height: 42px;
+  background: #f4f5ef;
+  color: var(--forest);
+}
+.nb-card:hover .nb-card-cta {
+  background: var(--forest);
+  border-color: var(--forest);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-store *, .nb-store *::before, .nb-store *::after {
+    transition-duration: 0s;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
 }
