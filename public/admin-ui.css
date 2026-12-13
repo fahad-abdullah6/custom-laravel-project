@@ -289,3 +289,33 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ops-catalog tbody tr:hover .ops-actions button { border-color:#d1ab94; background:#fff6ef; }
 .ops-stock.available { background:#dff2e5; color:#177143; }
 .ops-actions button:hover { background:#fff1e5; border-color:var(--orange); }
+
+/* White navigation rail with a restrained green and orange hierarchy. */
+.ops-side {
+  background: #fff;
+  border-color: #dce5df;
+  box-shadow: 2px 0 18px #19372c0a;
+}
+.ops-brand { color: #17392d; border-color: #e2e9e3; }
+.ops-brand small { color: #66776a; }
+.ops-side h3 { color: #4e6557; }
+.ops-side nav a,
+.ops-side button.ops-store {
+  background: #194b39;
+  border: 1px solid #194b39;
+  color: #fff;
+  font-weight: 600;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.ops-side nav a:hover,
+.ops-side nav a.selected,
+.ops-side button.ops-store:hover:enabled {
+  background: #FF7618;
+  border-color: #FF7618;
+  color: #fff;
+  box-shadow: 0 5px 12px #ff76182b;
+}
+.ops-side nav a:focus-visible,
+.ops-side button.ops-store:focus-visible { outline: 3px solid #FF7618; outline-offset: 3px; }
+.ops-side nav > div { gap: 6px; }
+.ops-side nav { gap: 22px; }
