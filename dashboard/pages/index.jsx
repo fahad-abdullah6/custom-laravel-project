@@ -1,3 +1,4 @@
+import ProductFields from '../components/ProductFields';
 import WorkspacePage from '../components/WorkspacePage';
 import ProductCatalog from '../components/ProductCatalog';
 import AdminOverview from '../components/AdminOverview';
@@ -33,6 +34,7 @@ export default function Dashboard() {
     const formData = new FormData(form);
     const values = Object.fromEntries(formData);
     values.gallery = (values.gallery || '').split(/\r?\n/).map(url => url.trim()).filter(Boolean);
+    values.sale_price_paisa = values.sale_price ? Math.round(Number(values.sale_price)*100) : null;
     values.price_paisa = Math.round(Number(values.price) * 100);
     values.one_page_checkout = formData.has('one_page_checkout');
     setBusy(true);
@@ -42,7 +44,7 @@ export default function Dashboard() {
       },body:JSON.stringify(values)});
       if (!response.ok) throw new Error((await response.json()).message || 'সংরক্ষণ করা যায়নি।');
       form.reset();
-      setMessage('পণ্য প্রকাশিত হয়েছে।');
+      setMessage('পণ্য সংরক্ষিত হয়েছে।');
       await refresh();
     } catch (error) { setMessage(error.message); } finally { setBusy(false); }
   }
@@ -73,7 +75,7 @@ export default function Dashboard() {
    <AdminOverview page={page} stats={data.stats} inventory={data.inventory} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
     {page==="inventory"&&<ProductCatalog onNavigate={navigate} csrf={data.csrf}/>}
     {page==="new"&&<section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
-    <label>ক্যাটাগরি<input name="category" maxLength="80"/></label><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
+    <ProductFields/><label>Sale price (৳)<input name="sale_price" type="number" min=".01" step=".01"/></label><label>ক্যাটাগরি<input name="category" maxLength="80"/></label><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
     <label>স্টক<input name="stock" type="number" min="0" required/></label>
     <label style={{display:'flex',alignItems:'center',gap:'10px',padding:'10px 12px',background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:'10px',cursor:'pointer',marginBottom:'14px'}}>
       <input type="checkbox" name="one_page_checkout" value="1" style={{width:'18px',height:'18px',accentColor:'var(--orange)'}}/>

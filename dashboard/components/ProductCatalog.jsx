@@ -1,3 +1,4 @@
+import ProductFields from './ProductFields';
 import {useEffect, useState} from 'react';
 
 const money = paisa => '৳' + (paisa / 100).toLocaleString('en-BD', {minimumFractionDigits: 2});
@@ -50,6 +51,15 @@ export default function ProductCatalog({onNavigate, csrf}) {
     if (!response.ok) {setError((await response.json()).message || 'Could not delete product.');return;}
     setResult(previous => ({...previous,products:{...previous.products,total:previous.products.total-1,data:previous.products.data.filter(row=>row.id!==product.id)}}));
   }
+  async function duplicate(product) {
+    setSaving(true);
+    try {
+      const response = await fetch('/admin/products/'+product.id+'/duplicate',{method:'POST',headers:{Accept:'application/json','X-CSRF-TOKEN':csrf}});
+      if(!response.ok) throw Error('Product could not be duplicated.');
+      openEdit(await response.json());
+      setFilters({...filters,page:1});
+    } catch(reason){setError(reason.message);} finally {setSaving(false);}
+  }
   function openEdit(product) {
     window.history.pushState(null, '', '/admin?tab=inventory&edit=' + product.id);
     setEditing(product);
@@ -65,6 +75,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
       <select aria-label="স্টকের অবস্থা" value={filters.stock} onChange={event => setFilters({...filters, stock:event.target.value, page:1})}>
         <option value="all">সব স্টক</option><option value="available">পর্যাপ্ত</option><option value="low">স্টক কম</option><option value="out">স্টক শেষ</option>
       </select>
+      <select aria-label="Publication" value={filters.publication || ''} onChange={e=>setFilters({...filters,publication:e.target.value,page:1})}><option value="">All publication states</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select>
       <select aria-label="ক্যাটাগরি" value={filters.category} onChange={event => setFilters({...filters, category:event.target.value, page:1})}>
         <option value="">সব ক্যাটাগরি</option>{result?.categories.map(category => <option key={category} value={category}>{category}</option>)}
       </select>
@@ -73,6 +84,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
     {editing && <div className="ops-edit-backdrop"><form className="ops-edit-dialog" onSubmit={saveProduct}>
       <h2>Edit product</h2>
       <label>Name<input name="name" defaultValue={editing.name} required maxLength="160"/></label>
+      <ProductFields product={editing}/>
       <label>Category<input name="category" defaultValue={editing.category || ''} maxLength="80"/></label>
       <label>Price (৳)<input name="price" type="number" step=".01" min=".01" required defaultValue={(editing.price_paisa / 100).toFixed(2)}/></label>
       <label>Sale price (৳)<input name="sale_price" type="number" step=".01" min=".01" defaultValue={editing.sale_price_paisa ? (editing.sale_price_paisa / 100).toFixed(2) : ""}/></label>
@@ -90,7 +102,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
         <td><div className="ops-product-name">{product.image_url ? <img src={product.image_url} alt="" loading="lazy"/> : <span className="ops-product-empty">N</span>}<span><strong>{product.name}</strong><small>{product.category || 'ক্যাটাগরি নেই'}</small></span></div></td>
         <td><span className="ops-type">SIMPLE</span></td><td className="ops-product-price">{product.sale_price_paisa ? <><strong>{money(product.sale_price_paisa)}</strong><small>Regular {money(product.price_paisa)}</small></> : <><strong>{money(product.price_paisa)}</strong><small>Regular price</small></>}</td>
         <td><span className={'ops-stock ' + (product.stock === 0 ? 'out' : product.stock <= 3 ? 'low' : 'available')}>{product.stock === 0 ? 'Out of stock' : product.stock <= 3 ? 'Low · ' + product.stock : product.stock + ' units'}</span></td>
-        <td><span className={"ops-stock " + (product.stock ? "available" : "out")}>{product.stock ? "Available" : "Out of stock"}</span></td><td className="ops-actions"><button onClick={() => openEdit(product)}>Edit</button><button onClick={() => deleteProduct(product)}>Delete</button></td>
+        <td><span className={"ops-stock " + (product.stock ? "available" : "out")}>{product.publication}</span></td><td className="ops-actions"><button onClick={() => openEdit(product)}>Edit</button><button disabled={saving} onClick={()=>duplicate(product)}>Duplicate</button><button onClick={() => deleteProduct(product)}>Delete</button></td>
       </tr>)}</tbody></table></div>
       {!products.data.length && <p className="ops-catalog-empty">এই ফিল্টারে কোনো পণ্য পাওয়া যায়নি।</p>}
       {products.last_page > 1 && <div className="ops-catalog-pages"><span>পৃষ্ঠা {products.current_page} / {products.last_page}</span><button disabled={products.current_page === 1} onClick={() => setFilters({...filters,page:filters.page-1})}>পূর্ববর্তী</button><button disabled={products.current_page === products.last_page} onClick={() => setFilters({...filters,page:filters.page+1})}>পরবর্তী</button></div>}

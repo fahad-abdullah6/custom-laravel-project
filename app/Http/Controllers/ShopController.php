@@ -19,7 +19,7 @@ class ShopController extends Controller
             return app(PageController::class)->show('home');
         }
         $filters = $request->validate(['q' => 'nullable|string|max:160', 'category' => 'nullable|string|max:80']);
-        $products = DB::table('products');
+        $products = DB::table('products')->where('products.publication', 'published');
         if (filled($filters['q'] ?? null)) {
             $products->where('name', 'like', '%'.$filters['q'].'%');
         }
@@ -32,10 +32,10 @@ class ShopController extends Controller
         return view('catalog', [
             'home' => $home ? json_decode($home) : null,
             'products' => $products->latest('id')->paginate(20)->withQueryString(),
-            'categories' => DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
-            'categoryImages' => DB::table('products')->whereNotNull('category')->whereNotNull('image_url')
+            'categories' => DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'categoryImages' => DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->whereNotNull('image_url')
                 ->selectRaw('category, MAX(image_url) as image_url')->groupBy('category')->pluck('image_url', 'category'),
-            'popular' => DB::table('products')->joinSub($sales, 'sales', 'products.id', '=', 'sales.product_id')
+            'popular' => DB::table('products')->where('products.publication', 'published')->joinSub($sales, 'sales', 'products.id', '=', 'sales.product_id')
                 ->orderByDesc('units')->limit(5)->get(['products.*']),
         ]);
     }
@@ -61,7 +61,7 @@ class ShopController extends Controller
         ]);
 
         $cat = $activeCategory ?? ($filters['category'] ?? null);
-        $query = DB::table('products');
+        $query = DB::table('products')->where('products.publication', 'published');
         if (filled($filters['q'] ?? null)) {
             $query->where('name', 'like', '%'.$filters['q'].'%');
         }
@@ -81,8 +81,8 @@ class ShopController extends Controller
             default => $query->latest('id'),
         };
 
-        $categories = DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
-        $categoryCounts = DB::table('products')->whereNotNull('category')
+        $categories = DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $categoryCounts = DB::table('products')->where('products.publication', 'published')->whereNotNull('category')
             ->selectRaw('category, COUNT(*) as total')->groupBy('category')->pluck('total', 'category');
 
         return view('category', [
@@ -97,11 +97,11 @@ class ShopController extends Controller
 
     public function product(string $slug)
     {
-        $product = DB::table('products')->where('slug', $slug)->firstOrFail();
-        $related = DB::table('products')->where('id', '!=', $product->id)
+        $product = DB::table('products')->where('products.publication', 'published')->where('slug', $slug)->firstOrFail();
+        $related = DB::table('products')->where('products.publication', 'published')->where('id', '!=', $product->id)
             ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$product->category])
             ->latest('id')->limit(5)->get();
-        $categories = DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $categories = DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
 
         $images = array_values(array_unique(array_filter([$product->image_url, ...json_decode($product->gallery ?? '[]', true)])));
 
@@ -110,8 +110,8 @@ class ShopController extends Controller
 
     public function cart()
     {
-        $categories = DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
-        $recommended = DB::table('products')->where('stock', '>', 0)->latest('id')->limit(4)->get();
+        $categories = DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $recommended = DB::table('products')->where('products.publication', 'published')->where('stock', '>', 0)->latest('id')->limit(4)->get();
 
         return view('cart', compact('categories', 'recommended'));
     }
@@ -119,7 +119,7 @@ class ShopController extends Controller
     public function checkout()
     {
         session(['checkout_draft_token' => (string) Str::uuid()]);
-        $categories = DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $categories = DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
 
         return view('checkout', compact('categories'));
     }
@@ -174,11 +174,11 @@ class ShopController extends Controller
             $items = [];
             $subtotal = 0;
             foreach ($lines as $productId => $quantity) {
-                $product = DB::table('products')->where('id', $productId)->lockForUpdate()->firstOrFail();
+                $product = DB::table('products')->where('products.publication', 'published')->where('id', $productId)->lockForUpdate()->firstOrFail();
                 if ($items === []) {
                     $this->assertNoRecentRepeat($fingerprint);
                 }
-                $updated = DB::table('products')->where('id', $product->id)
+                $updated = DB::table('products')->where('products.publication', 'published')->where('id', $product->id)
                     ->where('stock', '>=', $quantity)->decrement('stock', $quantity);
                 if (! $updated) {
                     throw ValidationException::withMessages(['items' => $product->name.'-এর পর্যাপ্ত স্টক নেই।']);
@@ -246,10 +246,10 @@ class ShopController extends Controller
         };
 
         $reference = DB::transaction(function () use ($data, $slug, $area, $deliveryChargePaisa) {
-            $product = DB::table('products')->where('slug', $slug)->lockForUpdate()->firstOrFail();
+            $product = DB::table('products')->where('products.publication', 'published')->where('slug', $slug)->lockForUpdate()->firstOrFail();
             $fingerprint = hash('sha256', substr($data['phone'], -11).'|'.json_encode([$product->id => $data['quantity']]));
             $this->assertNoRecentRepeat($fingerprint);
-            $updated = DB::table('products')->where('id', $product->id)
+            $updated = DB::table('products')->where('products.publication', 'published')->where('id', $product->id)
                 ->where('stock', '>=', $data['quantity'])->decrement('stock', $data['quantity']);
             if (! $updated) {
                 throw ValidationException::withMessages(['quantity' => 'পর্যাপ্ত স্টক নেই।']);
@@ -381,6 +381,11 @@ class ShopController extends Controller
     public function createProduct(Request $request)
     {
         $data = $request->validate([
+            'publication' => 'sometimes|required|in:draft,published,archived',
+            'sku' => ['nullable','string','max:80','unique:products,sku'],
+            'brand' => 'nullable|string|max:100', 'seo_title' => 'nullable|string|max:160',
+            'seo_description' => 'nullable|string|max:320',
+            'sale_price_paisa' => 'nullable|integer|min:1|lt:price_paisa',
             'gallery' => 'sometimes|array|max:6', 'gallery.*' => 'required|url:https|max:2048',
             'category' => 'nullable|string|max:80', 'image_url' => 'nullable|url:https|max:2048',
             'name' => 'required|string|max:160', 'description' => 'nullable|string|max:5000',

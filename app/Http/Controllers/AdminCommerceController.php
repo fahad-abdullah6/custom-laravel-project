@@ -60,11 +60,16 @@ class AdminCommerceController extends Controller
         $filters = $request->validate([
             'q' => 'nullable|string|max:160',
             'stock' => 'nullable|in:all,available,low,out',
+            'publication' => 'nullable|in:draft,published,archived',
             'category' => 'nullable|string|max:80',
         ]);
-        $query = DB::table('products')->select('id', 'name', 'slug', 'description', 'category', 'image_url', 'gallery', 'price_paisa', 'sale_price_paisa', 'stock', 'one_page_checkout');
+        $query = DB::table('products');
         if ($search = trim($filters['q'] ?? '')) {
-            $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%');
+            $pattern = '%'.addcslashes($search, '%_\\').'%';
+            $query->where(fn ($q) => $q->where('name','like',$pattern)->orWhere('sku','like',$pattern)->orWhere('brand','like',$pattern));
+        }
+        if ($publication = $filters['publication'] ?? null) {
+            $query->where('publication', $publication);
         }
         if ($category = $filters['category'] ?? null) {
             $query->where('category', $category);
@@ -88,6 +93,10 @@ class AdminCommerceController extends Controller
             'description' => 'nullable|string|max:5000',
             'category' => 'nullable|string|max:80',
             'image_url' => 'nullable|url:https|max:2048',
+            'publication' => 'sometimes|required|in:draft,published,archived',
+            'sku' => ['nullable','string','max:80',\Illuminate\Validation\Rule::unique('products','sku')->ignore($id)],
+            'brand' => 'nullable|string|max:100', 'seo_title' => 'nullable|string|max:160',
+            'seo_description' => 'nullable|string|max:320',
             'gallery' => 'sometimes|array|max:6',
             'gallery.*' => 'required|url:https|max:2048',
             'price_paisa' => 'sometimes|required|integer|min:1|max:1000000000',
@@ -110,6 +119,20 @@ class AdminCommerceController extends Controller
     {
         return response()->json(DB::table('products')->where('id', $id)->firstOrFail())
             ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function duplicateProduct(int $id)
+    {
+        $copy = (array) DB::table('products')->where('id',$id)->firstOrFail();
+        unset($copy['id']);
+        $copy['name'] = mb_substr($copy['name'],0,153).' (copy)';
+        $copy['slug'] = 'product-'.\Illuminate\Support\Str::uuid();
+        $copy['publication'] = 'draft';
+        $copy['sku'] = null;
+        $copy['stock'] = 0;
+        $copy['updated_at'] = $copy['created_at'] = now();
+        $newId = DB::table('products')->insertGetId($copy);
+        return response()->json(DB::table('products')->where('id',$newId)->first(),201);
     }
 
     public function deleteProduct(int $id)

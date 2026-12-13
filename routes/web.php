@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/orders/incomplete', [AdminCommerceController::class, 'incompleteOrders']);
     Route::get('/admin/pages', [PageController::class, 'index']);
     Route::delete('/admin/pages/{pageSlug}', [PageController::class, 'destroy']);
+    Route::post('/admin/products/{id}/duplicate', [AdminCommerceController::class, 'duplicateProduct'])->whereNumber('id');
     Route::patch('/admin/products/{id}', [AdminCommerceController::class, 'updateProduct'])->whereNumber('id');
     Route::get('/admin/products', [AdminCommerceController::class, 'products']);
     Route::get('/admin/products/{id}', [AdminCommerceController::class, 'product'])->whereNumber('id');

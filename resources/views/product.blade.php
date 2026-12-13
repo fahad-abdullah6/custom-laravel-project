@@ -1,6 +1,7 @@
 @extends('layout')
-@section('title', $product->name)
+@section('title', $product->seo_title ?: $product->name)
 @push('styles')
+  @if($product->seo_description)<meta name="description" content="{{ $product->seo_description }}">@endif
   <link rel="stylesheet" href="/product.css">
 @endpush
 @push('scripts')

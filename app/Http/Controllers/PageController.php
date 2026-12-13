@@ -36,7 +36,7 @@ class PageController extends Controller
         }
         $payload['saved'] = (bool) $row;
         $payload['published'] = (bool) ($row->published ?? false);
-        $payload['available_categories'] = DB::table('products')
+        $payload['available_categories'] = DB::table('products')->where('products.publication', 'published')
             ->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->values()->all();
 
         return response()->json($payload);
@@ -101,11 +101,11 @@ class PageController extends Controller
         return response()->view('page', [
             'page' => $page,
             'slug' => $slug,
-            'products' => DB::table('products')->latest('id')->limit(20)->get(),
-            'categories' => DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
-            'categoryImages' => DB::table('products')->whereNotNull('category')->whereNotNull('image_url')
+            'products' => DB::table('products')->where('products.publication', 'published')->latest('id')->limit(20)->get(),
+            'categories' => DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'categoryImages' => DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->whereNotNull('image_url')
                 ->selectRaw('category, MAX(image_url) as image_url')->groupBy('category')->pluck('image_url', 'category'),
-            'popular' => DB::table('products')->joinSub($sales, 'sales', 'products.id', '=', 'sales.product_id')
+            'popular' => DB::table('products')->where('products.publication', 'published')->joinSub($sales, 'sales', 'products.id', '=', 'sales.product_id')
                 ->orderByDesc('units')->limit(20)->get(['products.*']),
         ])->header('Cache-Control', $preview ? 'private, no-store' : 'no-cache');
     }
