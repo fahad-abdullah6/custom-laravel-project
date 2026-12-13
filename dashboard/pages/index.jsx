@@ -1,3 +1,4 @@
+import WorkspacePage from '../components/WorkspacePage';
 import AdminOverview from '../components/AdminOverview';
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
@@ -52,18 +53,19 @@ export default function Dashboard() {
     if(key==='editor') location.assign('/dashboard/editor/');
     if(key==='new') document.querySelector('#product-form input')?.focus();
   }
+  const page = new URLSearchParams(location.search).get('tab') || 'top';
   const logout=<form method="post" action="/logout"><input type="hidden" name="_token" value={data.csrf}/><button>লগআউট</button></form>;
-  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/admin-ui.css?v=admin-spacing-3"/><link rel="stylesheet" href="/typography.css"/></Head>
-   <AdminOverview stats={data.stats} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
-    <section id="admin-inventory"><h2>পণ্য ও স্টক</h2>{data.inventory.map(p=><p key={p.id}>{p.name} · {p.stock} {p.one_page_checkout ? '· ⚡ One-Page Checkout' : ''}</p>)}</section>
-    <section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
+  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/admin-ui.css?v=workspace-pages-1"/><link rel="stylesheet" href="/typography.css"/></Head>
+   <AdminOverview page={page} stats={data.stats} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
+    {page==="inventory"&&<section id="admin-inventory"><h2>পণ্য ও স্টক</h2>{data.inventory.map(p=><p key={p.id}>{p.name} · {p.stock} {p.one_page_checkout ? '· ⚡ One-Page Checkout' : ''}</p>)}</section>}
+    {page==="new"&&<section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
     <label>ক্যাটাগরি<input name="category" maxLength="80"/></label><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
     <label>স্টক<input name="stock" type="number" min="0" required/></label>
     <label style={{display:'flex',alignItems:'center',gap:'10px',padding:'10px 12px',background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:'10px',cursor:'pointer',marginBottom:'14px'}}>
       <input type="checkbox" name="one_page_checkout" value="1" style={{width:'18px',height:'18px',accentColor:'var(--orange)'}}/>
       <span><strong>Enable One Page Checkout</strong><br/><small style={{color:'#6b7280'}}>চালু থাকলে প্রোডাক্ট পেজের নিচে সরাসরি অর্ডার ফর্ম দেখাবে এবং “এখনই কিনুন” ক্লিকে স্ক্রল হবে</small></span>
     </label>
-    <button disabled={busy}>প্রকাশ করুন</button></form></section>
-    <section id="admin-orders"><h2>অর্ডার</h2>{!data.orders.total && <p>এখনো অর্ডার আসেনি।</p>}{data.orders.data.map(o=><article key={o.id}><strong>#{o.id} · {o.product_name}</strong><p>{o.customer} · {o.phone}<br/>{o.address}</p><p>৳{(((o.subtotal_paisa ?? o.unit_price_paisa*o.quantity)+(o.delivery_charge_paisa ?? 0))/100).toFixed(2)} · {o.status} · {o.payment_status}</p><p>{o.tracking_code || o.booking_status}</p><a href={'/admin/orders/'+o.id+'/invoice'} target="_blank" rel="noreferrer">ইনভয়েস</a>{o.status==='pending' && <button disabled={busy} onClick={()=>updateOrder(o.id,'confirmed')}>নিশ্চিত করুন</button>}{o.status!=='cancelled' && o.payment_status!=='paid' && o.booking_status==='unbooked' && <button disabled={busy} onClick={()=>updateOrder(o.id,'cancelled')}>বাতিল করুন</button>}{o.status!=='cancelled' && o.booking_status==="unbooked" && (o.payment_method==="cod" || o.payment_status==="paid") && <form method="post" action={"/admin/orders/"+o.id+"/book"}><input type="hidden" name="_token" value={data.csrf}/><button>Steadfast বুক করুন</button></form>}</article>)}
-    {[['পূর্ববর্তী',-1],['পরবর্তী',1]].map(([label,step])=>{const page=data.orders.current_page+step;return page>=1 && page<=data.orders.last_page && <button key={step} onClick={()=>refresh(page).catch(e=>setMessage(e.message))}>{label}</button>})}</section></AdminOverview></>;
+    <button disabled={busy}>প্রকাশ করুন</button></form></section>}
+    {page==="orders"&&<section id="admin-orders"><h2>অর্ডার</h2>{!data.orders.total && <p>এখনো অর্ডার আসেনি।</p>}{data.orders.data.map(o=><article key={o.id}><strong>#{o.id} · {o.product_name}</strong><p>{o.customer} · {o.phone}<br/>{o.address}</p><p>৳{(((o.subtotal_paisa ?? o.unit_price_paisa*o.quantity)+(o.delivery_charge_paisa ?? 0))/100).toFixed(2)} · {o.status} · {o.payment_status}</p><p>{o.tracking_code || o.booking_status}</p><a href={'/admin/orders/'+o.id+'/invoice'} target="_blank" rel="noreferrer">ইনভয়েস</a>{o.status==='pending' && <button disabled={busy} onClick={()=>updateOrder(o.id,'confirmed')}>নিশ্চিত করুন</button>}{o.status!=='cancelled' && o.payment_status!=='paid' && o.booking_status==='unbooked' && <button disabled={busy} onClick={()=>updateOrder(o.id,'cancelled')}>বাতিল করুন</button>}{o.status!=='cancelled' && o.booking_status==="unbooked" && (o.payment_method==="cod" || o.payment_status==="paid") && <form method="post" action={"/admin/orders/"+o.id+"/book"}><input type="hidden" name="_token" value={data.csrf}/><button>Steadfast বুক করুন</button></form>}</article>)}
+    {[['পূর্ববর্তী',-1],['পরবর্তী',1]].map(([label,step])=>{const page=data.orders.current_page+step;return page>=1 && page<=data.orders.last_page && <button key={step} onClick={()=>refresh(page).catch(e=>setMessage(e.message))}>{label}</button>})}</section>}<WorkspacePage page={page} data={data}/></AdminOverview></>;
 }

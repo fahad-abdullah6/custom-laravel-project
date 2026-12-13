@@ -214,3 +214,21 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ops #admin-orders button, .ops-bar form button { background: white; color: var(--ink); }
 .ops #admin-orders a { color: #275742; }
 .ops button:disabled { cursor: default; }
+
+.ops-side nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #edf4ed;
+}
+.ops-side nav a:hover { background: #2a4d3f; }
+.ops-side nav a.selected { background: #dbe8d6; color: #203d30; font-weight: 650; }
+.ops-module { padding: var(--panel-pad); border: 1px solid var(--line); border-radius: 16px; }
+.ops-module p { color: var(--muted); max-width: 60ch; }
+.ops-module a { color: #275742; font-weight: 600; }
+.ops-record { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 12px 0; }
+.ops-record:first-of-type { margin-top: 18px; }
