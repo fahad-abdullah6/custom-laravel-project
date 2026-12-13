@@ -8,6 +8,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({q:'', stock:'all', category:'', page:1});
   const [result, setResult] = useState(null);
+  const [notice,setNotice] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('edit');
@@ -60,6 +61,17 @@ export default function ProductCatalog({onNavigate, csrf}) {
       setFilters({...filters,page:1});
     } catch(reason){setError(reason.message);} finally {setSaving(false);}
   }
+  async function importProducts(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const response = await fetch('/admin/products/import',{method:'POST',headers:{Accept:'application/json','X-CSRF-TOKEN':csrf},body:new FormData(form)});
+      const result = await response.json();
+      if(!response.ok) throw Error(Object.values(result.errors || {}).flat().join(' ') || result.message);
+      setNotice(result.message); setFilters({...filters,page:1}); form.reset();
+    } catch(reason){setError(reason.message);} finally {setSaving(false);}
+  }
   function openEdit(product) {
     window.history.pushState(null, '', '/admin?tab=inventory&edit=' + product.id);
     setEditing(product);
@@ -70,7 +82,13 @@ export default function ProductCatalog({onNavigate, csrf}) {
   }
   return <section className={editing ? 'ops-catalog editing' : 'ops-catalog'}>
     <div className="ops-catalog-top"><p>{products ? products.total.toLocaleString('en-BD') + 'টি পণ্য' : 'পণ্যের তালিকা'}</p><button onClick={() => onNavigate('new')}>+ নতুন পণ্য</button></div>
-    <form className="ops-catalog-filters" onSubmit={event => {event.preventDefault(); setFilters({...filters, q:search.trim(), page:1});}}>
+    <details><summary>Import and export products</summary>
+      <p>Export a CSV to use as your template. Prices are in paisa (100 paisa = ৳1). Each row needs a SKU. Matching SKUs update existing products, including stock. Maximum 1,000 rows per file.</p>
+      <a href="/admin/products/export">Export CSV</a>
+      <form onSubmit={importProducts}><label>CSV file<input type="file" name="file" accept=".csv" required/></label><button disabled={saving}>Import CSV</button></form>
+    </details>
+    {notice && <p role="status">{notice}</p>}
+    <form className="ops-catalog-filters"  onSubmit={event => {event.preventDefault(); setFilters({...filters, q:search.trim(), page:1});}}>
       <input aria-label="পণ্য খুঁজুন" value={search} onChange={event => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন"/>
       <select aria-label="স্টকের অবস্থা" value={filters.stock} onChange={event => setFilters({...filters, stock:event.target.value, page:1})}>
         <option value="all">সব স্টক</option><option value="available">পর্যাপ্ত</option><option value="low">স্টক কম</option><option value="out">স্টক শেষ</option>

@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/pages/{pageSlug}', [PageController::class, 'destroy']);
     Route::post('/admin/products/{id}/duplicate', [AdminCommerceController::class, 'duplicateProduct'])->whereNumber('id');
     Route::patch('/admin/products/{id}', [AdminCommerceController::class, 'updateProduct'])->whereNumber('id');
+    Route::get('/admin/products/export', [\App\Http\Controllers\ProductTransferController::class, 'export']);
+    Route::post('/admin/products/import', [\App\Http\Controllers\ProductTransferController::class, 'import']);
     Route::get('/admin/products', [AdminCommerceController::class, 'products']);
     Route::get('/admin/products/{id}', [AdminCommerceController::class, 'product'])->whereNumber('id');
     Route::delete('/admin/products/{id}', [AdminCommerceController::class, 'deleteProduct'])->whereNumber('id');
