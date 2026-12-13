@@ -103,9 +103,12 @@ class ShopController extends Controller
             ->latest('id')->limit(5)->get();
         $categories = DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
 
+        $variations = $product->variation_group
+            ? DB::table('products')->where('publication', 'published')->where('variation_group', $product->variation_group)->orderBy('variation_label')->get()
+            : collect();
         $images = array_values(array_unique(array_filter([$product->image_url, ...json_decode($product->gallery ?? '[]', true)])));
 
-        return view('product', compact('product', 'related', 'images', 'categories'));
+        return view('product', compact('product', 'related', 'images', 'categories', 'variations'));
     }
 
     public function cart()
@@ -383,6 +386,8 @@ class ShopController extends Controller
         $data = $request->validate([
             'publication' => 'sometimes|required|in:draft,published,archived',
             'sku' => ['nullable','string','max:80','unique:products,sku'],
+            'variation_group' => 'nullable|string|max:120',
+            'variation_label' => 'nullable|required_with:variation_group|string|max:120',
             'brand' => 'nullable|string|max:100', 'seo_title' => 'nullable|string|max:160',
             'seo_description' => 'nullable|string|max:320',
             'sale_price_paisa' => 'nullable|integer|min:1|lt:price_paisa',

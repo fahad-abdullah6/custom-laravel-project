@@ -61,12 +61,22 @@
       <div class="pd-buy-col">
         <h1 class="pd-title">{{ $product->name }}</h1>
         <div class="pd-meta-row">
-          <span>SKU: NB-{{ str_pad((string)$product->id, 4, '0', STR_PAD_LEFT) }}</span>
+          <span>SKU: {{ $product->sku ?: 'NB-'.str_pad((string)$product->id, 4, '0', STR_PAD_LEFT) }}</span>
           <span class="pd-stock-pill {{ $product->stock ? '' : 'empty' }}">
             {{ $product->stock ? 'স্টকে আছে ('.$product->stock.'টি)' : 'স্টক শেষ' }}
           </span>
         </div>
 
+        @if($variations->isNotEmpty())
+          <nav aria-label="Product options" style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
+            @foreach($variations as $variation)
+              <a class="nb-btn-outline" href="{{ url('/products/'.$variation->slug) }}" @if($variation->id === $product->id) aria-current="true" style="border:2px solid #ff7618" @endif>
+                {{ $variation->variation_label }} · ৳{{ number_format(($variation->sale_price_paisa ?? $variation->price_paisa)/100,2) }}
+                @if(!$variation->stock) · Out of stock @endif
+              </a>
+            @endforeach
+          </nav>
+        @endif
         <div class="pd-price-box">
           <strong class="pd-price-now">৳{{ number_format($unitPrice, 2) }}</strong>
         </div>
