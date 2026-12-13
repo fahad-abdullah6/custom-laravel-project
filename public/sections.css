@@ -71,3 +71,15 @@
   .nb-cat-tile { height:120px; font-size:15px; }
   .nb-grid-4, .nb-grid-3 { gap:10px; }
 }
+
+.nb-custom-block {padding:clamp(16px,3vw,36px);border-radius:18px;background:#fff;border:1px solid #dfe7e3}
+.nb-custom-block .nb-mid-banner {background:transparent;color:inherit;display:flex;align-items:center;gap:24px}
+.nb-custom-block .nb-mid-copy {color:inherit}
+.nb-banner-image {width:min(35%,340px);max-height:240px;object-fit:cover;border-radius:12px}
+.nb-custom-block.variant-2 {background:#f2f6f3;border:0}
+.nb-custom-block.variant-3 {background:#183b32;color:white}
+.nb-custom-block.variant-3 :is(p,h2,summary,cite,blockquote) {color:inherit}
+.nb-custom-block.variant-4 {text-align:center;border:2px solid #2f5b4e}
+.nb-custom-block.variant-4 .nb-mid-banner {justify-content:center}
+.nb-custom-block.variant-5 {padding:16px;border-left:5px solid #ff7618;box-shadow:0 4px 16px #142f2312}
+.nb-custom-block.variant-5 .nb-mid-banner {flex-direction:row-reverse}

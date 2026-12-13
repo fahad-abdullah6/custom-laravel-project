@@ -15,6 +15,9 @@ class ShopController extends Controller
     {
         $home = DB::table('pages')->where('slug', 'home')->value('published');
 
+        if (($home && (json_decode($home)->managed_layout ?? false)) && ! $request->filled('q') && ! $request->filled('category')) {
+            return app(PageController::class)->show('home');
+        }
         $filters = $request->validate(['q' => 'nullable|string|max:160', 'category' => 'nullable|string|max:80']);
         $products = DB::table('products');
         if (filled($filters['q'] ?? null)) {

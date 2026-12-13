@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/orders/{id}/book', [FulfilmentController::class, 'book'])->whereNumber('id');
     Route::get('/admin/pages/{pageSlug}', [PageController::class, 'load']);
     Route::put('/admin/pages/{pageSlug}', [PageController::class, 'save']);
+    Route::post('/admin/preview/{pageSlug}', [PageController::class, 'canvas']);
     Route::get('/admin/preview/{pageSlug}', [PageController::class, 'preview']);
     Route::get('/admin', fn () => response()->file(public_path('dashboard/index.html')));
     Route::get('/admin/data', [ShopController::class, 'dashboard']);

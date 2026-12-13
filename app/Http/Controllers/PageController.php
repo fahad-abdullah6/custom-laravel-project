@@ -26,15 +26,25 @@ class PageController extends Controller
     {
         $row = DB::table('pages')->where('slug', $slug)->first();
         $payload = $row ? json_decode($row->draft, true) : ['title' => '', 'sections' => []];
+        if (! $row && $slug === 'home') {
+            $payload['title'] = 'নিবাস';
+            foreach (['hero' => 'ঘরের প্রিয় কোণ সাজান নতুন রূপে', 'categories' => 'জনপ্রিয় ক্যাটাগরি',
+                'featured' => 'নির্বাচিত পণ্য', 'all-products' => 'নতুন এসেছে',
+                'best-selling' => 'বেশি বিক্রি হয়েছে', 'banner' => 'ঘরের সম্পূর্ণ কালেকশন'] as $type => $heading) {
+                $payload['sections'][] = compact('type', 'heading') + ['variant' => 1, 'hidden' => false];
+            }
+        }
+        $payload['saved'] = (bool) $row;
+        $payload['published'] = (bool) ($row->published ?? false);
         $payload['available_categories'] = DB::table('products')
             ->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->values()->all();
 
         return response()->json($payload);
     }
 
-    public function save(Request $request, string $slug)
+    private function pageData(Request $request): array
     {
-        $data = $request->validate([
+        return $request->validate([
             'title' => 'required|string|max:180',
             'sections' => 'present|array|max:100',
             'sections.*' => 'array:type,variant,heading,body,hidden,link_url,cta_label,limit,image_url',
@@ -43,14 +53,18 @@ class PageController extends Controller
             'sections.*.heading' => 'required|string|max:180',
             'sections.*.body' => 'nullable|string|max:5000',
             'sections.*.hidden' => 'required|boolean',
-            'sections.*.link_url' => 'nullable|string|max:500',
+            'sections.*.link_url' => ['nullable', 'string', 'max:500', 'regex:~^(?:/(?!/)|https?://|#)[^\\\\\s]*$~i'],
             'sections.*.cta_label' => 'nullable|string|max:80',
             'sections.*.limit' => 'nullable|integer|between:1,20',
-            'sections.*.image_url' => 'nullable|string|max:2048',
+            'sections.*.image_url' => ['nullable', 'string', 'max:2048', 'regex:~^(?:/(?!/)|https://)[^\\\\\s]*$~i'],
             'publish' => 'required|boolean',
         ]);
+    }
 
-        $json = json_encode(['title' => $data['title'], 'sections' => $data['sections']], JSON_THROW_ON_ERROR);
+    public function save(Request $request, string $slug)
+    {
+        $data = $this->pageData($request);
+        $json = json_encode(['managed_layout' => true, 'title' => $data['title'], 'sections' => $data['sections']], JSON_THROW_ON_ERROR);
         $values = ['slug' => $slug, 'draft' => $json, 'created_at' => now(), 'updated_at' => now()];
         $fields = ['draft', 'updated_at'];
         if ($data['publish']) {
@@ -67,18 +81,30 @@ class PageController extends Controller
         $json = DB::table('pages')->where('slug', $slug)->value($preview ? 'draft' : 'published');
         abort_if(! $json, 404);
 
+        return $this->renderPage(json_decode($json), $slug, $preview);
+    }
+
+    public function canvas(Request $request, string $slug)
+    {
+        $data = $this->pageData($request);
+        $page = json_decode(json_encode($data, JSON_THROW_ON_ERROR));
+        return $this->renderPage($page, $slug, true);
+    }
+
+    private function renderPage(object $page, string $slug, bool $preview)
+    {
         $sales = DB::table('orders')->selectRaw('product_id, SUM(quantity) as units')
             ->where('status', '!=', 'cancelled')->groupBy('product_id');
 
         return response()->view('page', [
-            'page' => json_decode($json),
+            'page' => $page,
             'slug' => $slug,
             'products' => DB::table('products')->latest('id')->limit(20)->get(),
             'categories' => DB::table('products')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'categoryImages' => DB::table('products')->whereNotNull('category')->whereNotNull('image_url')
                 ->selectRaw('category, MAX(image_url) as image_url')->groupBy('category')->pluck('image_url', 'category'),
             'popular' => DB::table('products')->joinSub($sales, 'sales', 'products.id', '=', 'sales.product_id')
-                ->orderByDesc('units')->limit(8)->get(['products.*']),
+                ->orderByDesc('units')->limit(20)->get(['products.*']),
         ])->header('Cache-Control', $preview ? 'private, no-store' : 'no-cache');
     }
 

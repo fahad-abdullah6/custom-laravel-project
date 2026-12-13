@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 
 const SECTION_TYPES = [
-  { value: 'hero', label: 'Hero Slider' },
+  { value: 'hero', label: 'Hero' },
   { value: 'categories', label: 'Categories' },
   { value: 'featured', label: 'Featured Products' },
   { value: 'best-selling', label: 'Best Selling' },
@@ -36,7 +36,67 @@ export default function Editor() {
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState('');
 
+  const [markup, setMarkup] = useState('');
+  const [previewError, setPreviewError] = useState('');
+  const [savedPage, setSavedPage] = useState('');
+  const [published, setPublished] = useState(false);
+  const [hasDraft, setHasDraft] = useState(false);
+  const [embedded, setEmbedded] = useState(false);
+  const frame = useRef(null);
+  const scrollPosition = useRef(0);
+  const dirty = Boolean(active && JSON.stringify(page) !== savedPage);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = event => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!active || !csrf) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/admin/preview/' + active, {
+          method:'POST', signal:controller.signal,
+          headers:{'Content-Type':'application/json', Accept:'application/json', 'X-CSRF-TOKEN':csrf},
+          body:JSON.stringify({...page, publish:false})
+        });
+        if (!response.ok) throw new Error(await errorText(response));
+        const html = await response.text();
+        if (!controller.signal.aborted) { setMarkup(html); setPreviewError(''); }
+      } catch (e) {
+        if (!controller.signal.aborted) setPreviewError(e.message);
+      }
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [active, page, csrf]);
+
+  function highlight(doc, index) {
+    doc?.querySelectorAll('[data-design-section]').forEach(section => {
+      section.style.outline = Number(section.dataset.designSection) === index ? '2px solid #ff7618' : '';
+    });
+  }
+  useEffect(() => { highlight(frame.current?.contentDocument, selectedIdx); }, [selectedIdx]);
+  function connectPreview() {
+    const doc = frame.current?.contentDocument;
+    if (!doc) return;
+    highlight(doc, selectedIdx);
+    frame.current.contentWindow.scrollTo(0, scrollPosition.current);
+    doc.addEventListener('scroll', () => { scrollPosition.current = doc.documentElement.scrollTop; });
+    doc.addEventListener('click', event => {
+      const section = event.target.closest('[data-design-section]');
+      if (event.target.closest('a,button')) event.preventDefault();
+      if (section) setSelectedIdx(Number(section.dataset.designSection));
+    });
+  }
+  async function errorText(response) {
+    const result = await response.json().catch(() => ({}));
+    return Object.values(result.errors || {}).flat().join(' ') || result.message || 'পরিবর্তন দেখানো যায়নি। আবার চেষ্টা করুন।';
+  }
   async function load(key) {
+    if (dirty && !window.confirm('সংরক্ষণ না করে অন্য পেজ খুলবেন?')) return;
     setBusy(true);
     try {
       if (!/^[a-z0-9-]{1,100}$/.test(key)) throw new Error('URL-এ ছোট ইংরেজি অক্ষর, সংখ্যা ও হাইফেন ব্যবহার করুন।');
@@ -44,7 +104,14 @@ export default function Editor() {
       if (!response.ok) throw new Error('পেজ খোলা যায়নি।');
       const json = await response.json();
       setCategories(json.available_categories || []);
-      setPage({ title: json.title || (key === 'home' ? 'হোমপেজ' : key), sections: json.sections || [] });
+      const loaded = { title: json.title || (key === 'home' ? 'হোমপেজ' : key), sections: json.sections || [] };
+      setPage(loaded);
+      setSavedPage(JSON.stringify(loaded));
+      setHasDraft(json.saved);
+      setPublished(json.published);
+      setMarkup('');
+      setPreviewError('');
+      scrollPosition.current = 0;
       setActive(key);
       setSlug(key);
       setSelectedIdx(0);
@@ -53,6 +120,7 @@ export default function Editor() {
   }
 
   useEffect(() => {
+    setEmbedded(new URLSearchParams(location.search).has('embedded'));
     fetch('/admin/data', { headers: { Accept: 'application/json' } }).then(async r => {
       if (r.status === 401) { location.assign('/login'); return; }
       if (!r.ok) throw new Error('লগইন যাচাই করা যায়নি।');
@@ -61,7 +129,7 @@ export default function Editor() {
     }).catch(e => setFeedback(e.message));
   }, []);
 
-  function update(sections) { setPage({ ...page, sections }); }
+  function update(sections) { setFeedback(''); setPage({ ...page, sections }); }
   function edit(i, values) { update(page.sections.map((section, j) => i === j ? { ...section, ...values } : section)); }
   function move(from, to) {
     if (to < 0 || to >= page.sections.length) return;
@@ -84,14 +152,16 @@ export default function Editor() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
         body: JSON.stringify({ ...page, publish }),
       });
-      if (!response.ok) throw new Error((await response.json()).message);
-      setFeedback(publish ? 'হোমপেজ প্রকাশিত হয়েছে!' : 'খসড়া সংরক্ষিত হয়েছে।');
+      if (!response.ok) throw new Error(await errorText(response));
+      setSavedPage(JSON.stringify(page));
+      setHasDraft(true);
+      if (publish) setPublished(true);
+      setFeedback(publish ? 'পেজ প্রকাশিত হয়েছে।' : 'খসড়া সংরক্ষিত হয়েছে।');
     } catch (e) { setFeedback(e.message); } finally { setBusy(false); }
   }
 
   const current = page.sections[selectedIdx] || null;
   const presetLinks = [
-    { label: 'অফার জোন (/shop?offer=1)', url: '/shop?offer=1' },
     { label: 'সব পণ্য (/shop)', url: '/shop' },
     ...categories.map(c => ({ label: `${c} (/category/${c})`, url: `/category/${encodeURIComponent(c)}` })),
   ];
@@ -103,12 +173,19 @@ export default function Editor() {
         <link rel="stylesheet" href="/typography.css" />
       </Head>
 
+      <style jsx global>{`
+        .design-toolbar {height:auto!important;min-height:58px;flex-wrap:wrap;padding-block:8px!important}
+        .design-toolbar > div {flex-wrap:wrap}
+        .design-columns {grid-template-columns:minmax(235px,30%) minmax(0,1fr)!important}
+        .design-columns iframe {box-sizing:border-box}
+        @media(max-width:670px){.design-columns{grid-template-columns:minmax(0,1fr)!important}.design-toolbar{position:static!important}.design-columns aside{max-height:55vh}}
+      `}</style>
       {/* Top Toolbar */}
-      <header style={{ height: 58, background: '#fff', borderBottom: '1px solid #e5e7eb', padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 20 }}>
+      <header className="design-toolbar" style={{ height: 58, background: '#fff', borderBottom: '1px solid #e5e7eb', padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <a href="/admin" style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #d1d5db', textDecoration: 'none', color: '#374151', fontSize: 13, fontWeight: 700 }}>← ড্যাশবোর্ড</a>
+          {!embedded && <a href="/admin" style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #d1d5db', textDecoration: 'none', color: '#374151', fontSize: 13, fontWeight: 700 }}>← ড্যাশবোর্ড</a>}
           <strong style={{ fontSize: 15 }}>ভিজ্যুয়াল পেজ এডিটর</strong>
-          <input value={slug} onChange={e => setSlug(e.target.value)} style={{ width: 120, padding: '5px 9px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
+          <input aria-label="Page slug" value={slug} onChange={e => setSlug(e.target.value)} style={{ width: 120, padding: '5px 9px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
           <button disabled={busy} onClick={() => load(slug)} style={{ padding: '6px 11px', borderRadius: 8, border: '1px solid #d1d5db', background: '#f9fafb', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>খুলুন</button>
         </div>
 
@@ -118,15 +195,16 @@ export default function Editor() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {dirty && <small>অসংরক্ষিত পরিবর্তন</small>}
           {feedback && <span role="status" style={{ fontSize: 12.5, fontWeight: 700, color: '#059669' }}>{feedback}</span>}
-          <button disabled={busy} onClick={() => save(false)} style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid #d1d5db', background: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>খসড়া সংরক্ষণ</button>
-          <button disabled={busy} onClick={() => save(true)} style={{ padding: '7px 16px', borderRadius: 9, border: 0, background: '#f97316', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>প্রকাশ করুন</button>
+          <button disabled={busy || !active || !csrf} onClick={() => save(false)} style={{ padding: '7px 14px', borderRadius: 9, border: '1px solid #d1d5db', background: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>খসড়া সংরক্ষণ</button>
+          <button disabled={busy || !active || !csrf} onClick={() => save(true)} style={{ padding: '7px 16px', borderRadius: 9, border: 0, background: '#f97316', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>প্রকাশ করুন</button>
         </div>
       </header>
 
       {/* Main Split Workspace */}
       {active && (
-        <div style={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', minHeight: 'calc(100vh - 58px)' }}>
+        <div className="design-columns" style={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', minHeight: 'calc(100vh - 58px)' }}>
           {/* Left Panel */}
           <aside style={{ background: '#fff', borderRight: '1px solid #e5e7eb', padding: 16, overflowY: 'auto', display: 'grid', gap: 18, alignContent: 'start' }}>
             <div>
@@ -188,11 +266,18 @@ export default function Editor() {
                   <input value={current.heading} onChange={e => edit(selectedIdx, { heading: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
                 </label>
 
+                {['hero','banner','faq','testimonial'].includes(current.type) && <>
                 <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
                   সাবটাইটেল / লেখা
                   <textarea rows={2} value={current.body || ''} onChange={e => edit(selectedIdx, { body: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
                 </label>
 
+                </>}
+                {['hero','banner'].includes(current.type) && <label>সেকশনের ছবি
+                  <input aria-label="Section image URL" value={current.image_url || ''} placeholder="https://… অথবা /market/…"
+                    onChange={e=>edit(selectedIdx,{image_url:e.target.value})} style={{display:'block',width:'95%',padding:8}}/>
+                </label>}
+                {!['faq','testimonial'].includes(current.type) && <>
                 {/* Category Link Preset Dropdown + Custom Link (URL) Box */}
                 <div style={{ padding: 12, borderRadius: 13, background: '#f9fafb', border: '1px solid #e5e7eb', display: 'grid', gap: 11 }}>
                   <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#374151' }}>
@@ -212,7 +297,7 @@ export default function Editor() {
                     <input
                       value={current.link_url || ''}
                       onChange={e => edit(selectedIdx, { link_url: e.target.value })}
-                      placeholder="/shop?offer=1 অথবা https://..."
+                      placeholder="/shop অথবা https://..."
                       style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', background: '#fff', fontSize: 13.5 }}
                     />
                   </label>
@@ -223,11 +308,12 @@ export default function Editor() {
                     বাটন টেক্সট
                     <input value={current.cta_label || ''} onChange={e => edit(selectedIdx, { cta_label: e.target.value })} placeholder="সব দেখুন" style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
                   </label>
-                  <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                  {['featured','all-products','best-selling'].includes(current.type) && <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
                     প্রোডাক্ট সংখ্যা
                     <input type="number" min={1} max={20} value={current.limit || 4} onChange={e => edit(selectedIdx, { limit: Number(e.target.value) || 4 })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
-                  </label>
+                  </label>}
                 </div>
+                </>}
               </div>
             )}
           </aside>
@@ -235,14 +321,15 @@ export default function Editor() {
           {/* Right Live Preview Frame */}
           <section style={{ padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
             <div style={{ display: 'flex', gap: 10 }}>
-              <a href={'/admin/preview/' + active} target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: '#ea580c', textDecoration: 'none' }}>সংরক্ষিত প্রিভিউ খুলুন ↗</a>
+              {hasDraft && <a href={'/admin/preview/' + active} target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: '#ea580c', textDecoration: 'none' }}>সংরক্ষিত প্রিভিউ খুলুন ↗</a>}
               <span style={{ color: '#9ca3af' }}>·</span>
-              <a href={active === 'home' ? '/' : '/p/' + active} target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: '#0c241e', textDecoration: 'none' }}>লাইভ পেজ দেখুন ↗</a>
+              {(published || active === 'home') && <a href={active === 'home' ? '/' : '/p/' + active} target="_blank" rel="noopener" style={{ fontSize: 13, fontWeight: 700, color: '#0c241e', textDecoration: 'none' }}>লাইভ পেজ দেখুন ↗</a>}
             </div>
-            <iframe
+            {previewError && <p role="alert">{previewError}</p>}
+            <iframe ref={frame} sandbox="allow-same-origin" onLoad={connectPreview}
               title="Live Page Preview"
-              src={'/admin/preview/' + active}
-              style={{ width: device === 'mobile' ? 390 : '100%', maxWidth: 1120, height: 'calc(100vh - 120px)', border: '1px solid #d1d5db', borderRadius: 16, background: '#fff', transition: 'width .25s ease' }}
+              srcDoc={markup}
+              style={{ width: device === 'mobile' ? 390 : '100%', maxWidth: '100%', height: 'calc(100vh - 120px)', border: '1px solid #d1d5db', borderRadius: 16, background: '#fff', transition: 'width .25s ease' }}
             />
           </section>
         </div>

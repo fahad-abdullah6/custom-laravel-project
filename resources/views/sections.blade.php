@@ -10,6 +10,7 @@
     $fallbackPath = "sections.{$type}.v1";
   @endphp
 
+  <div data-design-section="{{ $loop->index }}">
   @if(view()->exists($viewPath) || view()->exists($fallbackPath))
     @includeFirst([$viewPath, $fallbackPath], [
       'section' => $section,
@@ -19,13 +20,14 @@
       'popular' => $popular ?? collect(),
     ])
   @else
-    <section class="nb-section variant-{{ $variant }}">
+    <section class="nb-section nb-custom-block nb-block-{{ $type }} variant-{{ $variant }}">
       @if($type === 'faq')
         <details class="nb-faq-item"><summary>{{ $section->heading }}</summary><p>{{ $section->body ?? '' }}</p></details>
       @elseif($type === 'testimonial')
         <blockquote class="nb-quote">{{ $section->body ?? '' }}</blockquote><cite>{{ $section->heading }}</cite>
       @else
         <div class="nb-mid-banner">
+          @if(!empty($section->image_url))<img class="nb-banner-image" src="{{ $section->image_url }}" alt="">@endif
           <div class="nb-mid-copy">
             <h2>{{ $section->heading }}</h2>
             <p>{{ $section->body ?? '' }}</p>
@@ -37,4 +39,5 @@
       @endif
     </section>
   @endif
+  </div>
 @endforeach

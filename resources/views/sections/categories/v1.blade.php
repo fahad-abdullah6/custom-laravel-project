@@ -1,7 +1,7 @@
 @php $href = $section->link_url ?: route('shop'); @endphp
 @if($categories->isNotEmpty())
 <section class="nb-section">
-  <div class="nb-section-head centered"><h2 class="nb-section-title">{{ $section->heading }}</h2></div>
+  <div class="nb-section-head centered"><h2 class="nb-section-title">{{ $section->heading }}</h2><a class="nb-view-all" href="{{ $href }}">{{ $section->cta_label ?: 'সব দেখুন' }}</a></div>
   <div class="nb-cat-wrap">
     <button type="button" class="nb-carousel-btn prev" data-cat-scroll="-1" aria-label="পূর্ববর্তী">‹</button>
     <div class="nb-cat-track">

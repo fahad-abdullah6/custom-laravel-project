@@ -27,6 +27,24 @@ class PageTest extends TestCase
         $this->get('/p/home')->assertSee('Summer')->assertDontSee('Winter');
     }
 
+    public function test_canvas_renders_unsaved_edits_without_changing_the_store(): void
+    {
+        $page = ['title' => 'Draft', 'publish' => false, 'sections' => [
+            ['type' => 'banner', 'variant' => 4, 'heading' => 'Preview only', 'hidden' => false, 'link_url' => '/shop', 'image_url' => '/market/seat.jpg'],
+            ['type' => 'faq', 'variant' => 1, 'heading' => 'Hidden question', 'hidden' => true],
+        ]];
+        $this->postJson('/admin/preview/home', $page)->assertUnauthorized();
+        $this->actingAs(User::factory()->create())->postJson('/admin/preview/home', $page)
+            ->assertOk()->assertSee('Preview only')->assertSee('variant-4')->assertDontSee('Hidden question');
+        $this->assertDatabaseCount('pages', 0);
+        $this->getJson('/admin/pages/home')->assertJsonPath('saved', false);
+        $this->putJson('/admin/pages/home', $page)->assertNoContent();
+        $this->get('/')->assertDontSee('Preview only');
+        $page['publish'] = true;
+        $this->putJson('/admin/pages/home', $page)->assertNoContent();
+        $this->get('/')->assertOk()->assertSee('Preview only')->assertDontSee('Hidden question');
+    }
+
     public function test_owner_can_publish_multiple_landing_pages(): void
     {
         $this->actingAs(User::factory()->create());
