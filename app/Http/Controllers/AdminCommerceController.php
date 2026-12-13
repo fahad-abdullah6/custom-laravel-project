@@ -8,6 +8,28 @@ use Illuminate\Validation\ValidationException;
 
 class AdminCommerceController extends Controller
 {
+    public function customers(Request $request)
+    {
+        $search = trim($request->validate(['q' => 'nullable|string|max:100'])['q'] ?? '');
+        $query = DB::table('orders')->whereNotNull('phone')
+            ->selectRaw('MAX(customer) as name, phone, COUNT(*) as orders, MAX(created_at) as last_order, SUM(COALESCE(subtotal_paisa, quantity * unit_price_paisa)) as spent_paisa')
+            ->groupBy('phone');
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('customer', 'like', '%'.addcslashes($search, '%_\\').'%')
+                    ->orWhere('phone', 'like', '%'.addcslashes($search, '%_\\').'%');
+            });
+        }
+        return response()->json($query->orderByDesc('last_order')->paginate(20))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function productMedia()
+    {
+        return response()->json(DB::table('products')->whereNotNull('image_url')
+            ->select('id', 'name', 'slug', 'image_url')->orderByDesc('id')->paginate(24))
+            ->header('Cache-Control', 'private, no-store');
+    }
     public function incompleteOrders()
     {
         return response()->json(DB::table('orders')

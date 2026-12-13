@@ -26,6 +26,8 @@ Route::view('/login', 'login')->name('login');
 Route::post('/login', [ShopController::class, 'login'])->middleware('throttle:5,1');
 Route::middleware('auth')->group(function () {
     Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
+    Route::get('/admin/customers', [AdminCommerceController::class, 'customers']);
+    Route::get('/admin/media', [AdminCommerceController::class, 'productMedia']);
     Route::get('/admin/checkouts/abandoned', [AdminCommerceController::class, 'abandonedCheckouts']);
     Route::get('/admin/orders/incomplete', [AdminCommerceController::class, 'incompleteOrders']);
     Route::get('/admin/pages', [PageController::class, 'index']);

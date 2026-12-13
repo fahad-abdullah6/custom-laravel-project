@@ -38,14 +38,51 @@ function Records({page}) {
   </section>;
 }
 
+function ResourceList({page}) {
+  const endpoints={customers:'/admin/customers',media:'/admin/media',fraud:'/admin/checkouts/abandoned'};
+  const [number,setNumber]=useState(1);
+  const [query,setQuery]=useState('');
+  const [term,setTerm]=useState('');
+  const [result,setResult]=useState(null);
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    const controller=new AbortController();
+    setResult(null);setError('');
+    fetch(endpoints[page]+'?page='+number+(page==='customers'?'&q='+encodeURIComponent(term):''),{
+      headers:{Accept:'application/json'},cache:'no-store',signal:controller.signal
+    }).then(response=>{if(!response.ok)throw Error('Could not load records.');return response.json()})
+      .then(setResult).catch(reason=>{if(!controller.signal.aborted)setError(reason.message)});
+    return ()=>controller.abort();
+  },[page,number,term]);
+  return <section className="ops-module">
+    <h2>{page==='customers'?'Customers':page==='media'?'Product media':'Abandoned checkouts'}</h2>
+    {page==='customers'&&<form className="ops-resource-search" onSubmit={event=>{event.preventDefault();setNumber(1);setTerm(query.trim())}}>
+      <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Customer name or phone" aria-label="Search customers"/>
+      <button>Search</button>
+    </form>}
+    {error&&<p role="alert">{error}</p>}
+    {!result&&!error&&<p role="status">Loading…</p>}
+    {result&&<>
+      {!result.data.length&&<p>No records found.</p>}
+      <div className={page==='media'?'ops-media-grid':'ops-resource-list'}>
+        {result.data.map(row=>page==='customers'
+          ?<div key={row.phone} className="ops-record"><strong>{row.name}<small>{row.phone}</small></strong><span>{row.orders} orders · ৳{Number(row.spent_paisa/100).toLocaleString('en-BD')}</span><small>{row.last_order}</small></div>
+          :page==='media'
+          ?<a key={row.id} href={'/products/'+encodeURIComponent(row.slug)} target="_blank" rel="noreferrer"><img src={row.image_url} alt=""/><span>{row.name}</span></a>
+          :<div key={row.id} className="ops-record"><strong>{row.customer || row.phone}<small>{row.phone}</small></strong><span>{row.status}</span><small>{row.updated_at}</small></div>)}
+      </div>
+      <div className="ops-resource-pages">
+        <span>Page {result.current_page} of {result.last_page}</span>
+        <button disabled={number===1} onClick={()=>setNumber(number-1)}>Previous</button>
+        <button disabled={number===result.last_page} onClick={()=>setNumber(number+1)}>Next</button>
+      </div>
+    </>}
+  </section>;
+}
+
 export default function WorkspacePage({page,data}) {
   if(page==='editor'||page==='tracking')return <Records page={page}/>;
-  if(page==='customers'){
-    const contacts=new Map(data.orders.data.map(order=>[order.phone,order.customer]));
-    return <section className="ops-module"><h2>সাম্প্রতিক অর্ডারের ক্রেতা</h2>
-      {contacts.size===0?<p>অর্ডার এলে এখানে ক্রেতার যোগাযোগের তথ্য দেখাবে।</p>:Array.from(contacts,([phone,name])=><div className="ops-record" key={phone}><strong>{name}</strong><span>{phone}</span></div>)}
-    </section>;
-  }
+  if(['customers','media','fraud'].includes(page))return <ResourceList page={page}/>;
   const module=modules[page];
   if(!module)return null;
   const [title,description,label,href]=module;

@@ -463,3 +463,15 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
   .ink-admin .kpi-top { flex-wrap:wrap; }
   .ink-admin .kpi-value { font-size:21px; }
 }
+
+.ink-admin .ops-resource-search { display:flex; gap:10px; max-width:none; padding:0; margin:16px 0; border:0; }
+.ink-admin .ops-resource-search input { flex:1; min-width:0; padding:10px 13px; border:1px solid var(--line); border-radius:10px; }
+.ink-admin .ops-resource-search button { padding:10px 16px; border:0; border-radius:9px; background:var(--accent); color:white; }
+.ink-admin .ops-record small { display:block; font-size:12px; color:var(--muted); font-weight:400; }
+.ink-admin .ops-resource-pages { display:flex; align-items:center; gap:8px; margin-top:18px; }
+.ink-admin .ops-resource-pages span { margin-right:auto; color:var(--muted); }
+.ink-admin .ops-resource-pages button { padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:white; }
+.ink-admin .ops-media-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:16px; }
+.ink-admin .ops-media-grid a { overflow:hidden; border:1px solid var(--line); border-radius:12px; }
+.ink-admin .ops-media-grid img { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+.ink-admin .ops-media-grid span { display:block; padding:10px; font-size:13px; }
