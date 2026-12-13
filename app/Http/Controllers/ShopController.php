@@ -312,6 +312,16 @@ class ShopController extends Controller
 
     public function dashboard()
     {
+        if (request()->filled('search')) {
+            $term = trim(request()->validate(['search' => 'string|max:100'])['search']);
+            $pattern = '%'.addcslashes($term, '%_\\').'%';
+            return response()->json([
+                'orders' => DB::table('orders')->where('customer', 'like', $pattern)
+                    ->orWhere('id', (int) ltrim($term, '#'))->latest('id')->limit(5)->get(['id', 'customer']),
+                'products' => DB::table('products')->where('name', 'like', $pattern)
+                    ->limit(5)->get(['name', 'slug']),
+            ])->header('Cache-Control', 'private, no-store');
+        }
         $products = DB::table('products')->count();
         $total = DB::table('orders')->count();
         $statuses = DB::table('orders')->selectRaw('status, COUNT(*) as amount')->groupBy('status')->pluck('amount', 'status');
@@ -334,13 +344,13 @@ class ShopController extends Controller
             ->selectRaw('p.id, p.name, p.category, p.image_url, SUM(sold.quantity) as units')
             ->groupBy('p.id', 'p.name', 'p.category', 'p.image_url')->orderByDesc('units')->limit(4)->get();
         $daily = (clone $current)
-            ->selectRaw('DATE(created_at) as day, COUNT(*) as orders, SUM(COALESCE(subtotal_paisa, quantity * unit_price_paisa)) as paisa')
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as orders, COUNT(DISTINCT SUBSTR(phone, -11)) as customers, SUM(COALESCE(subtotal_paisa, quantity * unit_price_paisa)) as paisa')
             ->groupByRaw('DATE(created_at)')->get()->keyBy('day');
         $days = [];
         for ($i = 0; $i < 7; $i++) {
             $day = $start->copy()->addDays($i)->toDateString();
             $row = $daily->get($day);
-            $days[] = ['day' => $day, 'count' => (int) ($row->orders ?? 0), 'value' => ($row->paisa ?? 0) / 100];
+            $days[] = ['day' => $day, 'customers' => (int) ($row->customers ?? 0), 'count' => (int) ($row->orders ?? 0), 'value' => ($row->paisa ?? 0) / 100];
         }
 
         return response()->json([
