@@ -159,3 +159,40 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
   .ops-bar > div { flex-wrap: wrap; }
   .ops-card i { margin-bottom: 5px; }
 }
+
+/* Shared gutters keep the utility bar and workspace aligned at each width. */
+.ops {
+  --gutter: clamp(16px, 3vw, 40px);
+  --section-gap: clamp(24px, 3vw, 40px);
+  --panel-pad: clamp(16px, 2vw, 28px);
+  --panel-gap: clamp(12px, 1.5vw, 20px);
+}
+.ops-bar { padding: 12px var(--gutter); }
+.ops-content {
+  display: grid;
+  gap: var(--section-gap);
+  padding: var(--section-gap) var(--gutter);
+}
+.ops-content > *, .ops-charts > section { min-width: 0; margin-block: 0; }
+.ops .ops-content > section, .ops .ops-charts > section { margin-block: 0; }
+.ops-cards, .ops-charts { gap: var(--panel-gap); }
+.ops-card, .ops-charts section, .ops #product-form, .ops #admin-inventory,
+.ops #admin-orders article { padding: var(--panel-pad); }
+.ops-chart-head { flex-wrap: wrap; }
+.ops-bars { margin-top: 16px; }
+.ops #product-form label { row-gap: 6px; }
+.ops #admin-orders article { margin: 12px 0 0; }
+.ops #admin-orders article p { margin: 8px 0; }
+.ops #admin-orders article form, .ops .ops-bar form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ops #admin-orders article form { margin-top: 8px; }
+@media (max-width: 480px) {
+  .ops-content { gap: 24px; }
+  .ops-bar, .ops-heading { row-gap: 12px; }
+  .ops-cards { gap: 10px; }
+  .ops-card { padding: 14px; }
+}
