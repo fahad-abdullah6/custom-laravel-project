@@ -14,7 +14,7 @@
 .ops * {box-sizing:border-box}
 .ops button,.ops select {font:inherit;cursor:pointer}
 .ops-side {position:sticky;top:0;height:100vh;overflow:auto;background:white;border-right:1px solid var(--line);padding:0 14px 22px;scrollbar-width:thin}
-.ops-brand,.ops-bar {min-height:70px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.ops-brand,.ops-bar {min-height:64px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .ops-brand {gap:9px;font-size:28px;font-weight:650;letter-spacing:-.06em}
 .ops-brand i,.ops-avatar {display:inline-grid;place-items:center;background:var(--orange);color:#18372e;border-radius:11px;width:34px;height:34px;font-size:21px}
 .ops-brand small {font:500 12px Inter,sans-serif;color:var(--muted);letter-spacing:0}
@@ -162,10 +162,10 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 
 /* Shared gutters keep the utility bar and workspace aligned at each width. */
 .ops {
-  --gutter: clamp(16px, 3vw, 40px);
-  --section-gap: clamp(24px, 3vw, 40px);
-  --panel-pad: clamp(16px, 2vw, 28px);
-  --panel-gap: clamp(12px, 1.5vw, 20px);
+  --gutter: clamp(16px, 2vw, 32px);
+  --section-gap: clamp(20px, 2vw, 28px);
+  --panel-pad: clamp(16px, 1.5vw, 22px);
+  --panel-gap: clamp(12px, 1vw, 16px);
 }
 .ops-bar { padding: 12px var(--gutter); }
 .ops-content {
@@ -196,3 +196,21 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
   .ops-cards { gap: 10px; }
   .ops-card { padding: 14px; }
 }
+
+.ops-side { padding-inline: 16px; }
+.ops-side nav { display: grid; gap: 18px; }
+.ops-side nav > div { display: grid; gap: 4px; }
+.ops-side h3 { margin: 0 12px 4px; }
+.ops-side nav button { min-height: 40px; padding: 8px 12px; }
+.ops-heading { align-items: center; }
+.ops-card i { width: 36px; height: 36px; margin-bottom: 4px; }
+.ops #product-form label { display: grid; }
+.ops #product-form button, .ops #admin-orders button, .ops-bar form button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.ops #admin-orders button, .ops-bar form button { background: white; color: var(--ink); }
+.ops #admin-orders a { color: #275742; }
+.ops button:disabled { cursor: default; }
