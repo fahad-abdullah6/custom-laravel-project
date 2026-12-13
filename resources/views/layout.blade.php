@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shop.css">
   <link rel="stylesheet" href="/sections.css">
-  <link rel="stylesheet" href="/market.css">
+  <link rel="stylesheet" href="/market.css?v=121bebb">
   <link rel="stylesheet" href="/typography.css">
   @stack('styles')
 </head>
