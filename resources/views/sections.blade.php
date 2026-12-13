@@ -10,7 +10,7 @@
     $fallbackPath = "sections.{$type}.v1";
   @endphp
 
-  <div data-design-section="{{ $loop->index }}">
+  <div data-design-section="{{ $loop->index }}" style="@if(!empty($section->background))background-color:{{ $section->background }};@endif @if(isset($section->padding))padding:{{ (int)$section->padding }}px;@endif">
   @if(view()->exists($viewPath) || view()->exists($fallbackPath))
     @includeFirst([$viewPath, $fallbackPath], [
       'section' => $section,

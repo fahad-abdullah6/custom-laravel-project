@@ -248,6 +248,11 @@ export default function Editor() {
                   </select>
                 </label>
 
+                <div style={{display:'grid',gap:8}}>
+                  <label>Section background <input type="color" value={current.background || '#ffffff'} onChange={e=>edit(selectedIdx,{background:e.target.value})}/></label>
+                  <label>Section padding (px) <input type="number" min="0" max="96" placeholder="Theme default" value={current.padding ?? ''} onChange={e=>edit(selectedIdx,{padding:e.target.value === '' ? null : Number(e.target.value)})}/></label>
+                  <button type="button" onClick={()=>edit(selectedIdx,{background:null,padding:null})}>Use theme defaults</button>
+                </div>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 800, color: '#6b7280', marginBottom: 8 }}>৫টি ডিজাইন ভ্যারিয়েন্ট বেছে নিন</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>

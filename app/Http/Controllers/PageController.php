@@ -47,7 +47,7 @@ class PageController extends Controller
         return $request->validate([
             'title' => 'required|string|max:180',
             'sections' => 'present|array|max:100',
-            'sections.*' => 'array:type,variant,heading,body,hidden,link_url,cta_label,limit,image_url',
+            'sections.*' => 'array:type,variant,heading,body,hidden,link_url,cta_label,limit,image_url,background,padding',
             'sections.*.type' => ['required', Rule::in(['hero', 'categories', 'featured', 'best-selling', 'all-products', 'banner', 'faq', 'testimonial'])],
             'sections.*.variant' => 'required|integer|between:1,5',
             'sections.*.heading' => 'required|string|max:180',
@@ -57,6 +57,8 @@ class PageController extends Controller
             'sections.*.cta_label' => 'nullable|string|max:80',
             'sections.*.limit' => 'nullable|integer|between:1,20',
             'sections.*.image_url' => ['nullable', 'string', 'max:2048', 'regex:~^(?:/(?!/)|https://)[^\\\\\s]*$~i'],
+            'sections.*.background' => ['nullable','regex:/^#[0-9a-f]{6}$/i'],
+            'sections.*.padding' => 'nullable|integer|between:0,96',
             'publish' => 'required|boolean',
         ]);
     }
