@@ -20,7 +20,7 @@
       <span class="nb-card-cat">{{ $item->category ?: 'পণ্য' }}</span>
       <h3 class="nb-card-title"><a href="{{ url('/products/'.$item->slug) }}">{{ $item->name }}</a></h3>
       <div class="nb-card-price">
-        <strong>৳{{ number_format($item->price_paisa / 100, 2) }}</strong>
+        <strong>৳{{ number_format(($item->sale_price_paisa ?? $item->price_paisa) / 100, 2) }}</strong>
       </div>
 
       @if($item->stock)
@@ -28,7 +28,7 @@
           data-add-cart
           data-id="{{ $item->id }}"
           data-name="{{ $item->name }}"
-          data-price="{{ $item->price_paisa / 100 }}"
+          data-price="{{ ($item->sale_price_paisa ?? $item->price_paisa) / 100 }}"
           data-image="{{ $item->image_url ?? '' }}"
           data-url="{{ url('/products/'.$item->slug) }}">
           + কার্টে যোগ করুন

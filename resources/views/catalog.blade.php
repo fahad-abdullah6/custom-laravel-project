@@ -93,7 +93,7 @@
                 <div class="nb-deal-info">
                   <h3><a href="{{ url('/products/'.$deal->slug) }}">{{ $deal->name }}</a></h3>
                   <div class="nb-price-row">
-                    <span class="nb-price-now">৳{{ number_format($deal->price_paisa / 100, 2) }}</span>
+                    <span class="nb-price-now">৳{{ number_format(($deal->sale_price_paisa ?? $deal->price_paisa) / 100, 2) }}</span>
                   </div>
                   <div class="nb-deal-btns">
                     @if($deal->stock)
@@ -101,7 +101,7 @@
                         data-add-cart
                         data-id="{{ $deal->id }}"
                         data-name="{{ $deal->name }}"
-                        data-price="{{ $deal->price_paisa / 100 }}"
+                        data-price="{{ ($deal->sale_price_paisa ?? $deal->price_paisa) / 100 }}"
                         data-image="{{ $deal->image_url ?? '' }}"
                         data-url="{{ url('/products/'.$deal->slug) }}">কার্টে যোগ করুন</button>
                     @endif

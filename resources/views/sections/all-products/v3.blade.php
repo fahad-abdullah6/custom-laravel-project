@@ -8,7 +8,7 @@
           <a class="nb-card-media" href="{{ url('/products/'.$item->slug) }}">@if($item->image_url)<img loading="lazy" src="{{ $item->image_url }}" alt="{{ $item->name }}">@endif</a>
           <span class="nb-card-cat">{{ $item->category ?: 'পণ্য' }}</span>
           <h3 class="nb-card-title"><a href="{{ url('/products/'.$item->slug) }}">{{ $item->name }}</a></h3>
-          <div class="nb-card-price"><strong>৳{{ number_format($item->price_paisa / 100, 2) }}</strong></div>
+          <div class="nb-card-price"><strong>৳{{ number_format(($item->sale_price_paisa ?? $item->price_paisa) / 100, 2) }}</strong></div>
           <a class="nb-card-cta" href="{{ url('/products/'.$item->slug) }}">অর্ডার করুন →</a>
         </article>
       @endforeach

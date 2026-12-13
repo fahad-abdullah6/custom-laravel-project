@@ -5,14 +5,14 @@
 @endpush
 @push('scripts')
   <script>
-    if (window.fbq) fbq('track', 'ViewContent', {content_ids:[@json((string) $product->id)], content_type:'product', currency:'BDT', value:@json($product->price_paisa / 100)});
-    if (window.ttq?.track) ttq.track('ViewContent', {content_id:@json((string) $product->id), currency:'BDT', value:@json($product->price_paisa / 100)});
+    if (window.fbq) fbq('track', 'ViewContent', {content_ids:[@json((string) $product->id)], content_type:'product', currency:'BDT', value:@json(($product->sale_price_paisa ?? $product->price_paisa) / 100)});
+    if (window.ttq?.track) ttq.track('ViewContent', {content_id:@json((string) $product->id), currency:'BDT', value:@json(($product->sale_price_paisa ?? $product->price_paisa) / 100)});
   </script>
 @endpush
 @section('body')
 @php
   $onePage = (bool) ($product->one_page_checkout ?? false);
-  $unitPrice = $product->price_paisa / 100;
+  $unitPrice = ($product->sale_price_paisa ?? $product->price_paisa) / 100;
 @endphp
 <div class="nb-store">
   @include('partials.header', ['categories' => $categories ?? collect(), 'activeCategory' => $product->category])

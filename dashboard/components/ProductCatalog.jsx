@@ -34,7 +34,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
       const response = await fetch('/admin/products/' + editing.id, {
         method:'PATCH',
         headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf},
-    body:JSON.stringify({...values,gallery:(values.gallery||'').split(/\r?\n/).map(url=>url.trim()).filter(Boolean),one_page_checkout:new FormData(event.currentTarget).has('one_page_checkout'),price_paisa:Math.round(Number(values.price)*100),stock:Number(values.stock)})
+    body:JSON.stringify({...values,gallery:(values.gallery||'').split(/\r?\n/).map(url=>url.trim()).filter(Boolean),one_page_checkout:new FormData(event.currentTarget).has('one_page_checkout'),price_paisa:Math.round(Number(values.price)*100),sale_price_paisa:values.sale_price ? Math.round(Number(values.sale_price)*100) : null,stock:Number(values.stock)})
       });
       if(!response.ok) throw Error((await response.json()).message || 'পণ্য সংরক্ষণ করা যায়নি।');
       const product = await response.json();
@@ -75,6 +75,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
       <label>Name<input name="name" defaultValue={editing.name} required maxLength="160"/></label>
       <label>Category<input name="category" defaultValue={editing.category || ''} maxLength="80"/></label>
       <label>Price (৳)<input name="price" type="number" step=".01" min=".01" required defaultValue={(editing.price_paisa / 100).toFixed(2)}/></label>
+      <label>Sale price (৳)<input name="sale_price" type="number" step=".01" min=".01" defaultValue={editing.sale_price_paisa ? (editing.sale_price_paisa / 100).toFixed(2) : ""}/></label>
       <label>Stock<input name="stock" type="number" min="0" required defaultValue={editing.stock}/></label>
       <label>Main image URL<input name="image_url" type="url" defaultValue={editing.image_url || ''}/></label>
       <label>Description<textarea name="description" defaultValue={editing.description || ''}/></label>
@@ -87,7 +88,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
     {products && <><div className="ops-catalog-scroll"><table><thead><tr><th>পণ্য</th><th>TYPE</th><th>PRICE INFO</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
       {products.data.map(product => <tr key={product.id}>
         <td><div className="ops-product-name">{product.image_url ? <img src={product.image_url} alt="" loading="lazy"/> : <span className="ops-product-empty">N</span>}<span><strong>{product.name}</strong><small>{product.category || 'ক্যাটাগরি নেই'}</small></span></div></td>
-        <td><span className="ops-type">SIMPLE</span></td><td className="ops-product-price">{money(product.price_paisa)}</td>
+        <td><span className="ops-type">SIMPLE</span></td><td className="ops-product-price">{product.sale_price_paisa ? <><strong>{money(product.sale_price_paisa)}</strong><small>Regular {money(product.price_paisa)}</small></> : <><strong>{money(product.price_paisa)}</strong><small>Regular price</small></>}</td>
         <td><span className={'ops-stock ' + (product.stock === 0 ? 'out' : product.stock <= 3 ? 'low' : 'available')}>{product.stock === 0 ? 'Out of stock' : product.stock <= 3 ? 'Low · ' + product.stock : product.stock + ' units'}</span></td>
         <td><span className={"ops-stock " + (product.stock ? "available" : "out")}>{product.stock ? "Available" : "Out of stock"}</span></td><td className="ops-actions"><button onClick={() => openEdit(product)}>Edit</button><button onClick={() => deleteProduct(product)}>Delete</button></td>
       </tr>)}</tbody></table></div>

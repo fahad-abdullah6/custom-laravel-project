@@ -280,3 +280,12 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ops-edit-dialog :is(input:not([type=checkbox]),textarea) { width:100%; padding:10px 12px; border:1px solid #b7c5ba; border-radius:8px; font:inherit; }
 .ops-edit-dialog textarea { min-height:90px; }
 .ops-actions button:last-child { color:#ad3529; border-color:#ebd2cb; }
+
+.ops-product-price strong { display:block; color:#223d30; font-size:15px; }
+.ops-product-price small { display:block; margin-top:3px; color:#74837a; font-size:12px; font-weight:500; }
+.ops-catalog tbody tr { transition:background-color .16s ease; }
+.ops-catalog tbody tr:hover { background:#f7faf6; }
+.ops-catalog tbody tr:hover .ops-stock.available { background:#d7ecdf; color:#17613d; }
+.ops-catalog tbody tr:hover .ops-actions button { border-color:#d1ab94; background:#fff6ef; }
+.ops-stock.available { background:#dff2e5; color:#177143; }
+.ops-actions button:hover { background:#fff1e5; border-color:var(--orange); }

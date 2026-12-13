@@ -181,8 +181,8 @@ class ShopController extends Controller
                     throw ValidationException::withMessages(['items' => $product->name.'-এর পর্যাপ্ত স্টক নেই।']);
                 }
                 $items[] = ['product_id' => $product->id, 'product_name' => $product->name,
-                    'unit_price_paisa' => $product->price_paisa, 'quantity' => $quantity];
-                $subtotal += $product->price_paisa * $quantity;
+                    'unit_price_paisa' => $product->sale_price_paisa ?? $product->price_paisa, 'quantity' => $quantity];
+                $subtotal += ($product->sale_price_paisa ?? $product->price_paisa) * $quantity;
             }
 
             $first = $items[0];
@@ -254,9 +254,9 @@ class ShopController extends Controller
             $reference = (string) Str::uuid();
             DB::table('orders')->insert($data + [
                 'reference' => $reference, 'product_id' => $product->id,
-                'product_name' => $product->name, 'unit_price_paisa' => $product->price_paisa,
+                'product_name' => $product->name, 'unit_price_paisa' => $product->sale_price_paisa ?? $product->price_paisa,
                 'delivery_area' => $area, 'delivery_charge_paisa' => $deliveryChargePaisa,
-                'subtotal_paisa' => $product->price_paisa * $data['quantity'],
+                'subtotal_paisa' => ($product->sale_price_paisa ?? $product->price_paisa) * $data['quantity'],
                 'repeat_fingerprint' => $fingerprint,
                 'created_at' => now(), 'updated_at' => now(),
             ]);

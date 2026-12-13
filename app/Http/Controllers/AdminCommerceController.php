@@ -40,7 +40,7 @@ class AdminCommerceController extends Controller
             'stock' => 'nullable|in:all,available,low,out',
             'category' => 'nullable|string|max:80',
         ]);
-        $query = DB::table('products')->select('id', 'name', 'slug', 'description', 'category', 'image_url', 'gallery', 'price_paisa', 'stock', 'one_page_checkout');
+        $query = DB::table('products')->select('id', 'name', 'slug', 'description', 'category', 'image_url', 'gallery', 'price_paisa', 'sale_price_paisa', 'stock', 'one_page_checkout');
         if ($search = trim($filters['q'] ?? '')) {
             $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%');
         }
@@ -69,6 +69,7 @@ class AdminCommerceController extends Controller
             'gallery' => 'sometimes|array|max:6',
             'gallery.*' => 'required|url:https|max:2048',
             'price_paisa' => 'sometimes|required|integer|min:1|max:1000000000',
+            'sale_price_paisa' => 'nullable|integer|min:1|lt:price_paisa',
             'stock' => 'sometimes|required|integer|min:0|max:10000000',
             'one_page_checkout' => 'sometimes|boolean',
         ]);
