@@ -475,3 +475,34 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ink-admin .ops-media-grid a { overflow:hidden; border:1px solid var(--line); border-radius:12px; }
 .ink-admin .ops-media-grid img { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
 .ink-admin .ops-media-grid span { display:block; padding:10px; font-size:13px; }
+
+.ink-admin .analytics { display:grid; gap:18px; min-width:0; }
+.ink-admin .analytics-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ink-admin .analytics-heading p { margin:0; color:var(--muted); }
+.ink-admin .analytics-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.ink-admin .analytics-kpis button { text-align:left; display:grid; gap:15px; padding:20px; border:1px solid var(--line); border-radius:18px; background:white; color:var(--text); cursor:pointer; }
+.ink-admin .analytics-kpis button.selected { background:var(--accent); border-color:var(--accent); color:white; }
+.ink-admin .analytics-kpis button span { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:13px; }
+.ink-admin .analytics-kpis button.selected span,.ink-admin .analytics-kpis button.selected small { color:#e4e3ff; }
+.ink-admin .analytics-kpis button strong { font-size:28px; letter-spacing:-1px; }
+.ink-admin .analytics-kpis button small { font-size:12px; color:var(--good); }
+.ink-admin .analytics-panels,.ink-admin .analytics-bottom { display:grid; grid-template-columns:2fr 1fr; gap:16px; min-width:0; }
+.ink-admin .analytics-bottom { grid-template-columns:1.5fr 1fr; }
+.ink-admin .analytics-status-track { display:flex; overflow:hidden; height:10px; border-radius:9px; background:#edf0f3; margin:24px 0; }
+.ink-admin .analytics-status-track div.pending,.ink-admin .analytics-status i.pending { background:#ffba67; }
+.ink-admin .analytics-status-track div.confirmed,.ink-admin .analytics-status i.confirmed { background:#4f46e5; }
+.ink-admin .analytics-status-track div.cancelled,.ink-admin .analytics-status i.cancelled { background:#e78c8c; }
+.ink-admin .analytics-status { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.ink-admin .analytics-status span { display:flex; align-items:center; gap:9px; }
+.ink-admin .analytics-status i { width:9px; height:9px; border-radius:50%; }
+.ink-admin .analytics-total { display:flex; justify-content:space-between; margin-top:16px; font-weight:650; }
+.ink-admin .analytics-product { display:grid; grid-template-columns:minmax(0,1fr) minmax(70px,120px) 35px; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+.ink-admin .analytics-product small { display:block; color:var(--muted); }
+.ink-admin .analytics-product div { height:6px; border-radius:8px; background:#eef0f4; overflow:hidden; }
+.ink-admin .analytics-product i { display:block; height:100%; background:var(--accent); }
+.ink-admin .analytics-inventory { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:24px 0; }
+.ink-admin .analytics-inventory div { display:grid; gap:7px; padding:15px; background:#f5f6fa; border-radius:12px; }
+.ink-admin .analytics-inventory strong { font-size:23px; }
+.ink-admin .analytics-inventory span { color:var(--muted); font-size:12px; }
+@media(max-width:1100px){.ink-admin .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ink-admin .analytics-panels,.ink-admin .analytics-bottom{grid-template-columns:1fr}}
+@media(max-width:560px){.ink-admin .analytics-kpis{gap:10px}.ink-admin .analytics-kpis button{padding:13px}.ink-admin .analytics-kpis button strong{font-size:21px}.ink-admin .analytics-heading{flex-wrap:wrap}.ink-admin .analytics-product{grid-template-columns:minmax(0,1fr) 45px}.ink-admin .analytics-product div{display:none}}

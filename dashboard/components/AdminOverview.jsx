@@ -1,3 +1,4 @@
+import Analytics from './Analytics';
 import StoreOverview, {WeekRange} from './StoreOverview';
 import React, {useEffect, useState} from 'react';
 
@@ -61,11 +62,6 @@ export default function AdminOverview({stats,onNavigate,children,demo=false,acco
    event.preventDefault();
    navigate(new URLSearchParams(link.search).get('tab') || 'top');
  }
- const cards=[
-  [Wallet,'Order value','৳'+fmt(stats.value)],[ClipboardList,'Total orders',stats.total],[Package,'Catalog products',stats.products],[TriangleAlert,'Low stock · ≤ 3',stats.low],
-  [CircleCheck,'Confirmed',stats.confirmed],[Clock,'Pending',stats.pending],[Truck,'Courier bookings',stats.booked],[CircleX,'Cancelled',stats.cancelled]
- ];
- const max=Math.max(1,...stats.days.map(d=>d[metric]));
  function links(items) {
    return items.map(([Icon,label,id])=><a key={id} href={href(id)} aria-current={id===page?'page':undefined}
      className={id===page?'nav-item active':'nav-item'} onClick={demo?e=>{e.preventDefault();navigate(id)}:undefined}>
@@ -93,8 +89,6 @@ export default function AdminOverview({stats,onNavigate,children,demo=false,acco
  {page==="top"&&<p>Here’s how your store performed this week.</p>}</div>
  {page==="top"&&<div className="actions"><WeekRange days={stats.days}/><button className="btn btn-primary" onClick={()=>navigate('new')}>+ Add product</button></div>}</div>
  {page==="top"&&!demo&&<StoreOverview stats={stats}/>}
- {(page==="analytics"||(demo&&page==="top"))&&<div className="ops-cards">{cards.map(([Icon,label,value],i)=><div className={'ops-card tone'+i} key={label}><i><Icon size={21} aria-hidden="true"/></i><strong>{typeof value==='number'?fmt(value):value}</strong><span>{label}</span></div>)}</div>}
- {(page==="analytics"||(demo&&page==="top"))&&<div id="admin-analytics" className="ops-charts"><section><div className="ops-chart-head"><h2>Sales trend</h2><select aria-label="Chart measure" value={metric} onChange={e=>select(e.target.value)}><option value="value">Order value</option><option value="count">Orders</option></select></div><small>Last 7 days</small><div className="ops-bars">{stats.days.map(d=><div key={d.day} title={d.day+' · '+fmt(d[metric])}><em style={{height:(d[metric]/max*90+2)+'px'}}/><small>{d.day.slice(8)}</small></div>)}</div></section>
- <section><h2>Order status</h2>{[['Pending',stats.pending],['Confirmed',stats.confirmed],['Cancelled',stats.cancelled]].map(([label,n])=><div className="ops-status" key={label}><small>{label} <b>{fmt(n)}</b></small><progress max={Math.max(stats.total,1)} value={n}/></div>)}</section></div>}
+ {page==="analytics"&&<Analytics stats={stats}/>}
  {children}</div></div></div>
 }
