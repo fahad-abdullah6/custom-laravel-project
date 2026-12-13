@@ -9,6 +9,13 @@ export default function ProductCatalog({onNavigate, csrf}) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('edit');
+    if (!id) return;
+    fetch('/admin/products/' + encodeURIComponent(id), {headers:{Accept:'application/json'}})
+      .then(response => response.ok ? response.json() : Promise.reject(Error('Product could not be loaded.')))
+      .then(setEditing).catch(reason => setError(reason.message));
+  }, []);
+  useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams(filters);
     setError('');
@@ -27,16 +34,31 @@ export default function ProductCatalog({onNavigate, csrf}) {
       const response = await fetch('/admin/products/' + editing.id, {
         method:'PATCH',
         headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf},
-        body:JSON.stringify({...values,price_paisa:Math.round(Number(values.price)*100),stock:Number(values.stock)})
+    body:JSON.stringify({...values,gallery:(values.gallery||'').split(/\r?\n/).map(url=>url.trim()).filter(Boolean),one_page_checkout:new FormData(event.currentTarget).has('one_page_checkout'),price_paisa:Math.round(Number(values.price)*100),stock:Number(values.stock)})
       });
       if(!response.ok) throw Error((await response.json()).message || 'পণ্য সংরক্ষণ করা যায়নি।');
       const product = await response.json();
       setResult(previous => ({...previous,products:{...previous.products,data:previous.products.data.map(row=>row.id===product.id?product:row)}}));
       setEditing(null);
+      window.history.pushState(null, '', '/admin?tab=inventory');
     } catch (reason) {setError(reason.message);} finally {setSaving(false);}
   }
   const products = result?.products;
-  return <section className="ops-catalog">
+  async function deleteProduct(product) {
+    if (!window.confirm('Delete "' + product.name + '"?')) return;
+    const response = await fetch('/admin/products/' + product.id, {method:'DELETE',headers:{Accept:'application/json','X-CSRF-TOKEN':csrf}});
+    if (!response.ok) {setError((await response.json()).message || 'Could not delete product.');return;}
+    setResult(previous => ({...previous,products:{...previous.products,total:previous.products.total-1,data:previous.products.data.filter(row=>row.id!==product.id)}}));
+  }
+  function openEdit(product) {
+    window.history.pushState(null, '', '/admin?tab=inventory&edit=' + product.id);
+    setEditing(product);
+  }
+  function closeEdit() {
+    window.history.pushState(null, '', '/admin?tab=inventory');
+    setEditing(null);
+  }
+  return <section className={editing ? 'ops-catalog editing' : 'ops-catalog'}>
     <div className="ops-catalog-top"><p>{products ? products.total.toLocaleString('en-BD') + 'টি পণ্য' : 'পণ্যের তালিকা'}</p><button onClick={() => onNavigate('new')}>+ নতুন পণ্য</button></div>
     <form className="ops-catalog-filters" onSubmit={event => {event.preventDefault(); setFilters({...filters, q:search.trim(), page:1});}}>
       <input aria-label="পণ্য খুঁজুন" value={search} onChange={event => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন"/>
@@ -49,12 +71,16 @@ export default function ProductCatalog({onNavigate, csrf}) {
       <button type="submit">খুঁজুন</button>
     </form>
     {editing && <div className="ops-edit-backdrop"><form className="ops-edit-dialog" onSubmit={saveProduct}>
-      <h2>পণ্য সম্পাদনা</h2>
-      <label>নাম<input name="name" defaultValue={editing.name} required maxLength="160"/></label>
-      <label>ক্যাটাগরি<input name="category" defaultValue={editing.category || ''} maxLength="80"/></label>
-      <label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required defaultValue={(editing.price_paisa / 100).toFixed(2)}/></label>
-      <label>স্টক<input name="stock" type="number" min="0" required defaultValue={editing.stock}/></label>
-      <div><button type="button" onClick={() => setEditing(null)}>বাতিল</button><button disabled={saving}>সংরক্ষণ</button></div>
+      <h2>Edit product</h2>
+      <label>Name<input name="name" defaultValue={editing.name} required maxLength="160"/></label>
+      <label>Category<input name="category" defaultValue={editing.category || ''} maxLength="80"/></label>
+      <label>Price (৳)<input name="price" type="number" step=".01" min=".01" required defaultValue={(editing.price_paisa / 100).toFixed(2)}/></label>
+      <label>Stock<input name="stock" type="number" min="0" required defaultValue={editing.stock}/></label>
+      <label>Main image URL<input name="image_url" type="url" defaultValue={editing.image_url || ''}/></label>
+      <label>Description<textarea name="description" defaultValue={editing.description || ''}/></label>
+      <label>Gallery image URLs<textarea name="gallery" defaultValue={JSON.parse(editing.gallery || '[]').join('\n')}/></label>
+      <label><input type="checkbox" name="one_page_checkout" defaultChecked={Boolean(editing.one_page_checkout)}/> One page checkout</label>
+      <div><button type="button" onClick={closeEdit}>Cancel</button><button disabled={saving}>Save changes</button></div>
     </form></div>}
     {error && <p role="alert">{error}</p>}
     {!result && !error && <p role="status">পণ্য লোড হচ্ছে…</p>}
@@ -62,8 +88,8 @@ export default function ProductCatalog({onNavigate, csrf}) {
       {products.data.map(product => <tr key={product.id}>
         <td><div className="ops-product-name">{product.image_url ? <img src={product.image_url} alt="" loading="lazy"/> : <span className="ops-product-empty">N</span>}<span><strong>{product.name}</strong><small>{product.category || 'ক্যাটাগরি নেই'}</small></span></div></td>
         <td><span className="ops-type">SIMPLE</span></td><td className="ops-product-price">{money(product.price_paisa)}</td>
-        <td><span className={'ops-stock ' + (product.stock === 0 ? 'out' : product.stock <= 3 ? 'low' : 'available')}>{product.stock === 0 ? 'স্টক শেষ' : product.stock <= 3 ? 'কম · ' + product.stock : product.stock + 'টি'}</span></td>
-        <td><span className={"ops-stock " + (product.stock ? "available" : "out")}>{product.stock ? "বিক্রয়যোগ্য" : "স্টক শেষ"}</span></td><td className="ops-actions"><button onClick={() => setEditing(product)}>সম্পাদনা</button><a href={'/products/' + encodeURIComponent(product.slug)} target="_blank" rel="noreferrer">দেখুন ↗</a></td>
+        <td><span className={'ops-stock ' + (product.stock === 0 ? 'out' : product.stock <= 3 ? 'low' : 'available')}>{product.stock === 0 ? 'Out of stock' : product.stock <= 3 ? 'Low · ' + product.stock : product.stock + ' units'}</span></td>
+        <td><span className={"ops-stock " + (product.stock ? "available" : "out")}>{product.stock ? "Available" : "Out of stock"}</span></td><td className="ops-actions"><button onClick={() => openEdit(product)}>Edit</button><button onClick={() => deleteProduct(product)}>Delete</button></td>
       </tr>)}</tbody></table></div>
       {!products.data.length && <p className="ops-catalog-empty">এই ফিল্টারে কোনো পণ্য পাওয়া যায়নি।</p>}
       {products.last_page > 1 && <div className="ops-catalog-pages"><span>পৃষ্ঠা {products.current_page} / {products.last_page}</span><button disabled={products.current_page === 1} onClick={() => setFilters({...filters,page:filters.page-1})}>পূর্ববর্তী</button><button disabled={products.current_page === products.last_page} onClick={() => setFilters({...filters,page:filters.page+1})}>পরবর্তী</button></div>}

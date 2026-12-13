@@ -271,3 +271,12 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ops-edit-dialog > div { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 .ops-edit-dialog button { padding:10px 16px; border:1px solid var(--line); border-radius:8px; background:white; color:var(--ink); }
 .ops-edit-dialog button[type=submit], .ops-edit-dialog button:last-child { border-color:var(--orange); background:var(--orange); font-weight:700; }
+
+.ops-catalog.editing { border:0; background:transparent; overflow:visible; }
+.ops-catalog.editing > :not(.ops-edit-backdrop) { display:none; }
+.ops-catalog.editing .ops-edit-backdrop { position:static; display:block; padding:0; background:none; }
+.ops-catalog.editing .ops-edit-dialog { width:min(100%,860px); max-width:none; box-shadow:none; border:1px solid var(--line); padding:clamp(20px,3vw,36px); }
+.ops-edit-dialog label { font-weight:600; }
+.ops-edit-dialog :is(input:not([type=checkbox]),textarea) { width:100%; padding:10px 12px; border:1px solid #b7c5ba; border-radius:8px; font:inherit; }
+.ops-edit-dialog textarea { min-height:90px; }
+.ops-actions button:last-child { color:#ad3529; border-color:#ebd2cb; }

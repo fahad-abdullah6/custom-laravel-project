@@ -40,7 +40,7 @@ class AdminCommerceController extends Controller
             'stock' => 'nullable|in:all,available,low,out',
             'category' => 'nullable|string|max:80',
         ]);
-        $query = DB::table('products')->select('id', 'name', 'slug', 'category', 'image_url', 'price_paisa', 'stock', 'one_page_checkout');
+        $query = DB::table('products')->select('id', 'name', 'slug', 'description', 'category', 'image_url', 'gallery', 'price_paisa', 'stock', 'one_page_checkout');
         if ($search = trim($filters['q'] ?? '')) {
             $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%');
         }
@@ -81,6 +81,22 @@ class AdminCommerceController extends Controller
         DB::table('products')->where('id', $id)->update($data);
 
         return response()->json(DB::table('products')->where('id', $id)->first());
+    }
+
+    public function product(int $id)
+    {
+        return response()->json(DB::table('products')->where('id', $id)->firstOrFail())
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function deleteProduct(int $id)
+    {
+        abort_unless(DB::table('products')->where('id', $id)->exists(), 404);
+        if (DB::table('orders')->where('product_id', $id)->exists()) {
+            return response()->json(['message' => 'This product has orders and cannot be deleted.'], 409);
+        }
+        DB::table('products')->where('id', $id)->delete();
+        return response()->noContent();
     }
 
     public function updateOrder(Request $request, int $id)
