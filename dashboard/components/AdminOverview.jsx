@@ -16,19 +16,26 @@ export default function AdminOverview({stats,onNavigate,children,demo=false,acco
  const [metric,select]=useState('value');
  function navigate(id){
    open(false);
-   if(!demo){location.assign(id==='store' ? '/' : href(id));return;}
+   if(!demo){onNavigate(id);return;}
    if(['store','new','editor'].includes(id))onNavigate(id);
    else document.getElementById('admin-'+id)?.scrollIntoView();
  }
  const current = groups.flatMap(([,items])=>items).find(([, ,id])=>id===page);
  const title = current?.[1] || 'Dashboard';
  const href = id => id==='top' ? '/admin' : '/admin?tab='+id;
+ function handleTabLink(event) {
+   if (demo || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+   const link = event.target.closest('a[href]');
+   if (!link || link.target || link.origin !== location.origin || link.pathname !== '/admin') return;
+   event.preventDefault();
+   navigate(new URLSearchParams(link.search).get('tab') || 'top');
+ }
  const cards=[
   [Wallet,'Order value','৳'+fmt(stats.value)],[ClipboardList,'Total orders',stats.total],[Package,'Catalog products',stats.products],[TriangleAlert,'Low stock · ≤ 3',stats.low],
   [CircleCheck,'Confirmed',stats.confirmed],[Clock,'Pending',stats.pending],[Truck,'Courier bookings',stats.booked],[CircleX,'Cancelled',stats.cancelled]
  ];
  const max=Math.max(1,...stats.days.map(d=>d[metric]));
- return <div className="ops" id="admin-top">
+ return <div className="ops" id="admin-top" onClick={handleTabLink}>
  <aside className={drawer?'ops-side opened':'ops-side'}><div className="ops-brand"><i>N</i> Nibas <small>Admin</small></div>
  <button className="ops-store" onClick={()=>navigate('store')}><ArrowUpRight size={16}/>View storefront</button>
  <nav aria-label="Admin navigation">{groups.map(([label,items])=><div key={label}><h3>{label}</h3>{items.map(([Icon,title,id])=><a key={title} href={href(id)} aria-current={id===page?"page":undefined} className={id===page?"selected":""} onClick={demo ? e=>{e.preventDefault();navigate(id)} : undefined}><Icon size={17} aria-hidden="true"/>{title}</a>)}</div>)}</nav></aside>

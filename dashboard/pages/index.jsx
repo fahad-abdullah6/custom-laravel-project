@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 
 export default function Dashboard() {
+  const [page, setPage] = useState('top');
   const [data, setData] = useState(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -14,7 +15,16 @@ export default function Dashboard() {
     if (!response.ok) throw new Error('ড্যাশবোর্ড লোড করা যায়নি।');
     setData(await response.json());
   }
-  useEffect(() => { refresh().catch(error => setMessage(error.message)); }, []);
+  useEffect(() => {
+    function readTab() {
+      setPage(new URLSearchParams(window.location.search).get('tab') || 'top');
+      setMessage('');
+    }
+    readTab();
+    window.addEventListener('popstate', readTab);
+    refresh().catch(error => setMessage(error.message));
+    return () => window.removeEventListener('popstate', readTab);
+  }, []);
 
   async function save(event) {
     event.preventDefault();
@@ -48,12 +58,15 @@ export default function Dashboard() {
   }
 
   if(!data) return <p role="status">{message || 'লোড হচ্ছে…'}</p>;
-  function navigate(key){
-    if(key==='store') location.assign('/');
-    if(key==='editor') location.assign('/dashboard/editor/');
-    if(key==='new') document.querySelector('#product-form input')?.focus();
+  function navigate(key) {
+    if (key === 'store') { window.location.assign('/'); return; }
+    if (key !== page) {
+      window.history.pushState(null, '', key === 'top' ? '/admin' : '/admin?tab=' + encodeURIComponent(key));
+      setMessage('');
+      setPage(key);
+    }
+    window.scrollTo(0, 0);
   }
-  const page = new URLSearchParams(location.search).get('tab') || 'top';
   const logout=<form method="post" action="/logout"><input type="hidden" name="_token" value={data.csrf}/><button>লগআউট</button></form>;
   return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/admin-ui.css?v=workspace-pages-1"/><link rel="stylesheet" href="/typography.css"/></Head>
    <AdminOverview page={page} stats={data.stats} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
@@ -67,5 +80,5 @@ export default function Dashboard() {
     </label>
     <button disabled={busy}>প্রকাশ করুন</button></form></section>}
     {page==="orders"&&<section id="admin-orders"><h2>অর্ডার</h2>{!data.orders.total && <p>এখনো অর্ডার আসেনি।</p>}{data.orders.data.map(o=><article key={o.id}><strong>#{o.id} · {o.product_name}</strong><p>{o.customer} · {o.phone}<br/>{o.address}</p><p>৳{(((o.subtotal_paisa ?? o.unit_price_paisa*o.quantity)+(o.delivery_charge_paisa ?? 0))/100).toFixed(2)} · {o.status} · {o.payment_status}</p><p>{o.tracking_code || o.booking_status}</p><a href={'/admin/orders/'+o.id+'/invoice'} target="_blank" rel="noreferrer">ইনভয়েস</a>{o.status==='pending' && <button disabled={busy} onClick={()=>updateOrder(o.id,'confirmed')}>নিশ্চিত করুন</button>}{o.status!=='cancelled' && o.payment_status!=='paid' && o.booking_status==='unbooked' && <button disabled={busy} onClick={()=>updateOrder(o.id,'cancelled')}>বাতিল করুন</button>}{o.status!=='cancelled' && o.booking_status==="unbooked" && (o.payment_method==="cod" || o.payment_status==="paid") && <form method="post" action={"/admin/orders/"+o.id+"/book"}><input type="hidden" name="_token" value={data.csrf}/><button>Steadfast বুক করুন</button></form>}</article>)}
-    {[['পূর্ববর্তী',-1],['পরবর্তী',1]].map(([label,step])=>{const page=data.orders.current_page+step;return page>=1 && page<=data.orders.last_page && <button key={step} onClick={()=>refresh(page).catch(e=>setMessage(e.message))}>{label}</button>})}</section>}<WorkspacePage page={page} data={data}/></AdminOverview></>;
+    {[['পূর্ববর্তী',-1],['পরবর্তী',1]].map(([label,step])=>{const page=data.orders.current_page+step;return page>=1 && page<=data.orders.last_page && <button key={step} onClick={()=>refresh(page).catch(e=>setMessage(e.message))}>{label}</button>})}</section>}<WorkspacePage key={page} page={page} data={data}/></AdminOverview></>;
 }
