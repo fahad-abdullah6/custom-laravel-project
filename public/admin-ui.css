@@ -506,3 +506,9 @@ main:has(>.ops) {width:100%;max-width:none;padding:0}
 .ink-admin .analytics-inventory span { color:var(--muted); font-size:12px; }
 @media(max-width:1100px){.ink-admin .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ink-admin .analytics-panels,.ink-admin .analytics-bottom{grid-template-columns:1fr}}
 @media(max-width:560px){.ink-admin .analytics-kpis{gap:10px}.ink-admin .analytics-kpis button{padding:13px}.ink-admin .analytics-kpis button strong{font-size:21px}.ink-admin .analytics-heading{flex-wrap:wrap}.ink-admin .analytics-product{grid-template-columns:minmax(0,1fr) 45px}.ink-admin .analytics-product div{display:none}}
+
+.ink-admin .period-row { margin-top:24px; }
+.ink-admin .period-row > div:first-child { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.ink-admin .period-row:last-child .bar i { background:#838ba0; }
+.ink-admin .analytics-kpis button:hover { border-color:var(--accent); }
+.ink-admin .analytics-kpis button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }

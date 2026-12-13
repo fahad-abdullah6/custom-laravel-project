@@ -4,7 +4,7 @@ This list tracks the live Nibas dashboard. Mark an item complete only after its 
 
 ## In progress
 
-- [ ] Analytics — replace the older green dashboard layout with Ink Indigo charts, weekly comparisons, order status and product performance.
+- [ ] Dashboard and Analytics — operations queues, recent orders and restocking are on Dashboard. Daily measures, period comparison and product rankings are on Analytics. Shared metric cards implemented and fixture-render tested. Authenticated live interaction check pending.
 
 ## Functional gaps
 

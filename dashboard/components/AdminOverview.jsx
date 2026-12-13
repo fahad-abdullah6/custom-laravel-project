@@ -1,5 +1,5 @@
 import Analytics from './Analytics';
-import StoreOverview, {WeekRange} from './StoreOverview';
+import StoreOverview from './StoreOverview';
 import React, {useEffect, useState} from 'react';
 
 import { Search, LayoutDashboard, ChartColumn, PackagePlus, Boxes, ShoppingBag, Users, PanelsTopLeft, Paintbrush, ScanLine, BookOpen, Mail, Images, Shield, UserCog, Settings, Wallet, ClipboardList, Package, TriangleAlert, CircleCheck, Clock, Truck, CircleX, ArrowUpRight, Menu } from 'lucide-react';
@@ -43,7 +43,7 @@ function StoreSearch() {
  </div>;
 }
 const fmt = n=>Number(n).toLocaleString('en-BD',{maximumFractionDigits:2});
-export default function AdminOverview({stats,onNavigate,children,demo=false,account,notice,page="top"}){
+export default function AdminOverview({stats,inventory=[],onNavigate,children,demo=false,account,notice,page="top"}){
  const [drawer,open]=useState(false);
  const [metric,select]=useState('value');
  function navigate(id){
@@ -86,9 +86,9 @@ export default function AdminOverview({stats,onNavigate,children,demo=false,acco
    </div>
  </header>
  <div className="content ops-content">{notice}<div className="page-head"><div><h1>{page==="top"?"Store overview":title}</h1>
- {page==="top"&&<p>Here’s how your store performed this week.</p>}</div>
- {page==="top"&&<div className="actions"><WeekRange days={stats.days}/><button className="btn btn-primary" onClick={()=>navigate('new')}>+ Add product</button></div>}</div>
- {page==="top"&&!demo&&<StoreOverview stats={stats}/>}
+ {page==="top"&&<p>Order activity and stock that needs attention.</p>}</div>
+ {page==="top"&&<div className="actions"><button className="btn btn-primary" onClick={()=>navigate('new')}>+ Add product</button></div>}</div>
+ {page==="top"&&!demo&&<StoreOverview stats={stats} inventory={inventory} navigate={navigate}/>}
  {page==="analytics"&&<Analytics stats={stats}/>}
  {children}</div></div></div>
 }

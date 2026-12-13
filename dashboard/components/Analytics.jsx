@@ -1,8 +1,16 @@
 import React, {useState} from 'react';
-import {ShoppingBag, Wallet, Receipt, Users, Package, TriangleAlert} from 'lucide-react';
-import {WeekRange} from './StoreOverview';
+import {ShoppingBag, Wallet, Receipt, Users} from 'lucide-react';
+import MetricCard from './MetricCard';
 
 const format = n => Number(n).toLocaleString('en-BD', {maximumFractionDigits:2});
+const rangeDate = (day, options) => new Date(day+'T12:00:00').toLocaleDateString('en-GB', options);
+
+function WeekRange({days}) {
+  if (!days.length) return null;
+  const short = {day:'numeric',month:'short'};
+  return <span className="btn btn-outline">{rangeDate(days[0].day, short)} – {rangeDate(days.at(-1).day, {...short,year:'numeric'})}</span>;
+}
+
 const date = day => new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'});
 const measures = [
   {label:'Order value',Icon:Wallet,key:'value',currency:true},
@@ -29,28 +37,27 @@ export default function Analytics({stats}) {
   const [selected,setSelected]=useState('value');
   const current=measures.find(item=>item.key===selected);
   const week=stats.week||[0,0,0,0], previous=stats.previous||[0,0,0,0];
-  const statuses=[['Pending',stats.pending,'pending'],['Confirmed',stats.confirmed,'confirmed'],['Cancelled',stats.cancelled,'cancelled']];
-  const total=Math.max(1,stats.total);
+  const index = measures.indexOf(current);
+  const periods = [['Last 7 days', week[index]], ['Previous 7 days', previous[index]]];
+  const peak = Math.max(1, ...periods.map(([,value]) => value));
   return <div className="analytics">
     <div className="analytics-heading"><p>Sales and order performance</p><WeekRange days={stats.days||[]}/></div>
     <div className="analytics-kpis">{measures.map((item,index)=>{
       const diff=previous[index] ? (week[index]/previous[index]-1)*100 : null;
-      return <button key={item.key} className={selected===item.key?'selected':''} onClick={()=>setSelected(item.key)} aria-pressed={selected===item.key}>
-        <span><item.Icon size={18}/>{item.label}</span><strong>{item.currency?'৳':''}{format(week[index]||0)}</strong><small>{diff===null?'No prior sales':(diff>=0?'↗ ':'↘ ')+Math.abs(diff).toFixed(1)+'% vs previous week'}</small>
-      </button>;
+      return <MetricCard key={item.key} icon={item.Icon} label={item.label} value={(item.currency?'৳':'')+format(week[index])}
+        selected={selected===item.key} pressed={selected===item.key} onClick={()=>setSelected(item.key)}
+        detail={diff===null?'Previous 7 days · 0':(diff>=0?'↗ ':'↘ ')+Math.abs(diff).toFixed(1)+'% vs previous 7 days'}/>;
     })}</div>
     <div className="analytics-panels"><section className="card"><DailyChart days={stats.days||[]} measure={current}/></section>
-      <section className="card"><div className="card-head">Order status <small>All orders</small></div>
-        <div className="analytics-status-track">{statuses.map(([label,count,style])=><div key={label} className={style} style={{width:100*count/total+'%'}} title={label+' '+format(count)}/>)}</div>
-        {statuses.map(([label,count,style])=><div className="analytics-status" key={label}><span><i className={style}/>{label}</span><strong>{format(count)}</strong></div>)}
-        <div className="analytics-total">Total orders <strong>{format(stats.total)}</strong></div>
+      <section className="card"><div className="card-head">Period comparison <small>{current.label}</small></div>
+        {periods.map(([label,value])=><div className="period-row" key={label}>
+          <div>{label}<strong>{current.currency?'৳':''}{format(value)}</strong></div>
+          <div className="bar"><i style={{width:(100*value/peak)+'%'}}/></div>
+        </div>)}
       </section></div>
-    <div className="analytics-bottom"><section className="card"><div className="card-head">Top products <small>Units sold this week</small></div>
+    <section className="card"><div className="card-head">Top products <small>Units sold this week</small></div>
       {stats.popular?.map(product=><div className="analytics-product" key={product.id}><span>{product.name}<small>{product.category}</small></span><div><i style={{width:100*product.units/stats.popular[0].units+'%'}}/></div><strong>{format(product.units)}</strong></div>)}
       {!stats.popular?.length&&<p className="muted">No product sales this week.</p>}
-    </section><section className="card"><div className="card-head">Inventory health <small>Current catalog</small></div>
-      <div className="analytics-inventory"><div><Package size={21}/><strong>{format(stats.products)}</strong><span>Catalog products</span></div><div><TriangleAlert size={21}/><strong>{format(stats.low)}</strong><span>Low stock or sold out</span></div></div>
-      <a className="link" href="/admin?tab=inventory">Manage products →</a>
-    </section></div>
+    </section>
   </div>;
 }
