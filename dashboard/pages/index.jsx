@@ -53,14 +53,14 @@ export default function Dashboard() {
     if(key==='new') document.querySelector('#product-form input')?.focus();
   }
   const logout=<form method="post" action="/logout"><input type="hidden" name="_token" value={data.csrf}/><button>লগআউট</button></form>;
-  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/shop.css"/><link rel="stylesheet" href="/admin-ui.css?v=green-orange-2"/><link rel="stylesheet" href="/typography.css"/></Head>
+  return <><Head><title>স্টোর ড্যাশবোর্ড</title><link rel="stylesheet" href="/shop.css"/><link rel="stylesheet" href="/admin-ui.css?v=orange-ff7618"/><link rel="stylesheet" href="/typography.css"/></Head>
    <AdminOverview stats={data.stats} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
     <section id="admin-inventory"><h2>পণ্য ও স্টক</h2>{data.inventory.map(p=><p key={p.id}>{p.name} · {p.stock} {p.one_page_checkout ? '· ⚡ One-Page Checkout' : ''}</p>)}</section>
     <section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
     <label>ক্যাটাগরি<input name="category" maxLength="80"/></label><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
     <label>স্টক<input name="stock" type="number" min="0" required/></label>
     <label style={{display:'flex',alignItems:'center',gap:'10px',padding:'10px 12px',background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:'10px',cursor:'pointer',marginBottom:'14px'}}>
-      <input type="checkbox" name="one_page_checkout" value="1" style={{width:'18px',height:'18px',accentColor:'#f97316'}}/>
+      <input type="checkbox" name="one_page_checkout" value="1" style={{width:'18px',height:'18px',accentColor:'var(--orange)'}}/>
       <span><strong>Enable One Page Checkout</strong><br/><small style={{color:'#6b7280'}}>চালু থাকলে প্রোডাক্ট পেজের নিচে সরাসরি অর্ডার ফর্ম দেখাবে এবং “এখনই কিনুন” ক্লিকে স্ক্রল হবে</small></span>
     </label>
     <button disabled={busy}>প্রকাশ করুন</button></form></section>
