@@ -1,3 +1,4 @@
+import StoreOverview, {WeekRange} from './StoreOverview';
 import React, {useState} from 'react';
 
 import { LayoutDashboard, ChartColumn, PackagePlus, Boxes, ShoppingBag, Users, PanelsTopLeft, Paintbrush, ScanLine, BookOpen, Mail, Images, Shield, UserCog, Settings, Wallet, ClipboardList, Package, TriangleAlert, CircleCheck, Clock, Truck, CircleX, ArrowUpRight, Menu } from 'lucide-react';
@@ -35,15 +36,16 @@ export default function AdminOverview({stats,onNavigate,children,demo=false,acco
   [CircleCheck,'Confirmed',stats.confirmed],[Clock,'Pending',stats.pending],[Truck,'Courier bookings',stats.booked],[CircleX,'Cancelled',stats.cancelled]
  ];
  const max=Math.max(1,...stats.days.map(d=>d[metric]));
- return <div className="ops" id="admin-top" onClick={handleTabLink}>
- <aside className={drawer?'ops-side opened':'ops-side'}><div className="ops-brand"><i>N</i> Nibas <small>Admin</small></div>
+ return <div className={page==="top"?"ops overview":"ops"} id="admin-top" onClick={handleTabLink}>
+ <aside className={drawer?'ops-side opened':'ops-side'}><div className="ops-brand"><i>N</i> Nibas<span>.</span></div>
  <button className="ops-store" onClick={()=>navigate('store')}><ArrowUpRight size={16}/>View storefront</button>
  <nav aria-label="Admin navigation">{groups.map(([label,items])=><div key={label}><h3>{label}</h3>{items.map(([Icon,title,id])=><a key={title} href={href(id)} aria-current={id===page?"page":undefined} className={id===page?"selected":""} onClick={demo ? e=>{e.preventDefault();navigate(id)} : undefined}><Icon size={17} aria-hidden="true"/>{title}</a>)}</div>)}</nav></aside>
  {drawer&&<button className="ops-scrim" aria-label="Close navigation" onClick={()=>open(false)}/>}
  <div className="ops-body"><div className="ops-bar"><button className="ops-menu" aria-expanded={drawer} onClick={()=>open(!drawer)}><Menu size={17}/> Menu</button><span>Workspace / <b>{title}</b></span><div><button className="ops-pending" onClick={()=>navigate('orders')}>{fmt(stats.pending)} pending</button> <b className="ops-avatar">N</b> Store admin {account}</div></div>
- <div className="ops-content">{notice}<div className="ops-heading"><div><h1>{page==="top"?"Store overview":title}</h1>{page==="top"&&<p>{demo ? "Demo store performance" : "Your store performance"}</p>}</div>{page==="top"&&<button onClick={()=>navigate('orders')}>View orders <ArrowUpRight size={16}/></button>}</div>
- {page==="top"&&<div className="ops-cards">{cards.map(([Icon,label,value],i)=><div className={'ops-card tone'+i} key={label}><i><Icon size={21} aria-hidden="true"/></i><strong>{typeof value==='number'?fmt(value):value}</strong><span>{label}</span></div>)}</div>}
- {(page==="analytics"||page==="top")&&<div id="admin-analytics" className="ops-charts"><section><div className="ops-chart-head"><h2>Sales trend</h2><select aria-label="Chart measure" value={metric} onChange={e=>select(e.target.value)}><option value="value">Order value</option><option value="count">Orders</option></select></div><small>Last 7 days</small><div className="ops-bars">{stats.days.map(d=><div key={d.day} title={d.day+' · '+fmt(d[metric])}><em style={{height:(d[metric]/max*90+2)+'px'}}/><small>{d.day.slice(8)}</small></div>)}</div></section>
+ <div className="ops-content">{notice}<div className="ops-heading"><div><h1>{page==="top"?"Store overview":title}</h1></div>{page==="top"&&<WeekRange days={stats.days}/>}</div>
+ {page==="top"&&!demo&&<StoreOverview stats={stats}/>}
+ {(page==="analytics"||(demo&&page==="top"))&&<div className="ops-cards">{cards.map(([Icon,label,value],i)=><div className={'ops-card tone'+i} key={label}><i><Icon size={21} aria-hidden="true"/></i><strong>{typeof value==='number'?fmt(value):value}</strong><span>{label}</span></div>)}</div>}
+ {(page==="analytics"||(demo&&page==="top"))&&<div id="admin-analytics" className="ops-charts"><section><div className="ops-chart-head"><h2>Sales trend</h2><select aria-label="Chart measure" value={metric} onChange={e=>select(e.target.value)}><option value="value">Order value</option><option value="count">Orders</option></select></div><small>Last 7 days</small><div className="ops-bars">{stats.days.map(d=><div key={d.day} title={d.day+' · '+fmt(d[metric])}><em style={{height:(d[metric]/max*90+2)+'px'}}/><small>{d.day.slice(8)}</small></div>)}</div></section>
  <section><h2>Order status</h2>{[['Pending',stats.pending],['Confirmed',stats.confirmed],['Cancelled',stats.cancelled]].map(([label,n])=><div className="ops-status" key={label}><small>{label} <b>{fmt(n)}</b></small><progress max={Math.max(stats.total,1)} value={n}/></div>)}</section></div>}
  {children}</div></div></div>
 }

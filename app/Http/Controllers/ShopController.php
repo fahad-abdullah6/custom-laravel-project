@@ -316,7 +316,24 @@ class ShopController extends Controller
         $total = DB::table('orders')->count();
         $statuses = DB::table('orders')->selectRaw('status, COUNT(*) as amount')->groupBy('status')->pluck('amount', 'status');
         $start = now()->startOfDay()->subDays(6);
-        $daily = DB::table('orders')->where('created_at', '>=', $start)
+        $sales = DB::table('orders')->where('status', '!=', 'cancelled');
+        $current = (clone $sales)->where('created_at', '>=', $start);
+        $previous = (clone $sales)->where('created_at', '>=', $start->copy()->subWeek())->where('created_at', '<', $start);
+        $summary = static function ($query) {
+            $row = $query->selectRaw('COUNT(*) as volume, COUNT(DISTINCT SUBSTR(phone, -11)) as customers, SUM(COALESCE(subtotal_paisa, quantity * unit_price_paisa)) as amount')->first();
+            return [(float) $row->amount / 100, $row->volume, $row->volume ? $row->amount / 100 / $row->volume : 0, $row->customers];
+        };
+        $lines = DB::table('order_items as i')->join('orders as o', 'o.id', '=', 'i.order_id')
+            ->where('o.status', '!=', 'cancelled')->where('o.created_at', '>=', $start)
+            ->select('i.product_id', 'i.quantity');
+        $single = (clone $current)->whereNotExists(function ($query) {
+            $query->selectRaw('1')->from('order_items')->whereColumn('order_items.order_id', 'orders.id');
+        })->select('product_id', 'quantity');
+        $popular = DB::query()->fromSub($lines->unionAll($single), 'sold')
+            ->join('products as p', 'p.id', '=', 'sold.product_id')
+            ->selectRaw('p.id, p.name, p.category, p.image_url, SUM(sold.quantity) as units')
+            ->groupBy('p.id', 'p.name', 'p.category', 'p.image_url')->orderByDesc('units')->limit(4)->get();
+        $daily = (clone $current)
             ->selectRaw('DATE(created_at) as day, COUNT(*) as orders, SUM(COALESCE(subtotal_paisa, quantity * unit_price_paisa)) as paisa')
             ->groupByRaw('DATE(created_at)')->get()->keyBy('day');
         $days = [];
@@ -331,6 +348,11 @@ class ShopController extends Controller
             'order_count' => $total,
             'inventory' => DB::table('products')->orderBy('stock')->orderBy('id')->limit(20)->get(['id', 'name', 'stock', 'one_page_checkout']),
             'stats' => [
+                'week' => $summary($current), 'previous' => $summary($previous),
+                'popular' => $popular,
+                'recent' => DB::table('orders')->latest('id')->limit(4)->get([
+                    'id', 'customer', 'product_name', 'subtotal_paisa', 'unit_price_paisa', 'quantity', 'status',
+                ]),
                 'products' => $products, 'total' => $total, 'days' => $days,
                 'value' => DB::table('orders')->sum(DB::raw('COALESCE(subtotal_paisa, quantity * unit_price_paisa)')) / 100,
                 'low' => DB::table('products')->where('stock', '<=', 3)->count(),
