@@ -24,7 +24,10 @@ Route::get('/products/{slug}', [ShopController::class, 'product']);
 Route::post('/products/{slug}/order', [ShopController::class, 'order'])->middleware('throttle:12,1');
 Route::view('/login', 'login')->name('login');
 Route::post('/login', [ShopController::class, 'login'])->middleware('throttle:5,1');
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(function () {
+    Route::get('/admin/staff', [\App\Http\Controllers\StaffController::class, 'index']);
+    Route::post('/admin/staff', [\App\Http\Controllers\StaffController::class, 'save']);
+    Route::patch('/admin/staff/{id}', [\App\Http\Controllers\StaffController::class, 'save'])->whereNumber('id');
     Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
     Route::get('/admin/customers', [AdminCommerceController::class, 'customers']);
     Route::get('/admin/orders', [AdminCommerceController::class, 'orders']);

@@ -294,6 +294,8 @@ class AdminCommerceController extends Controller
             'image_url' => 'nullable|url:https|max:2048',
             'publication' => 'sometimes|required|in:draft,published,archived',
             'sku' => ['nullable','string','max:80',\Illuminate\Validation\Rule::unique('products','sku')->ignore($id)],
+            'variation_group' => 'nullable|string|max:120',
+            'variation_label' => 'nullable|required_with:variation_group|string|max:120',
             'brand' => 'nullable|string|max:100', 'seo_title' => 'nullable|string|max:160',
             'seo_description' => 'nullable|string|max:320',
             'gallery' => 'sometimes|array|max:6',
