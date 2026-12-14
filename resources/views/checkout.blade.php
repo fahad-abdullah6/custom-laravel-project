@@ -51,11 +51,11 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <button type="button" data-ck-area="inside" style="text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--border-strong);background:#fff">
               <strong style="display:block;font-size:14px">ঢাকা সিটির ভেতরে</strong>
-              <span style="color:var(--brand-hover);font-weight:800;font-size:15px">৳৭০</span>
+              <span style="color:var(--brand-hover);font-weight:800;font-size:15px">৳{{ number_format(config('commerce.inside_delivery', 7000) / 100, 2) }}</span>
             </button>
             <button type="button" data-ck-area="outside" class="selected" style="text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--brand);background:var(--brand-soft)">
               <strong style="display:block;font-size:14px">ঢাকার বাইরে</strong>
-              <span style="color:var(--brand-hover);font-weight:800;font-size:15px">৳১৩০</span>
+              <span style="color:var(--brand-hover);font-weight:800;font-size:15px">৳{{ number_format(config('commerce.outside_delivery', 13000) / 100, 2) }}</span>
             </button>
           </div>
         </section>
@@ -85,7 +85,7 @@
         <div id="ckSummaryItems" style="display:grid;gap:10px;margin-bottom:16px"></div>
         <div style="display:grid;gap:9px;font-size:14px;margin-bottom:18px;font-variant-numeric:tabular-nums">
           <div style="display:flex;justify-content:space-between;color:var(--ink-secondary)"><span>সাবটোটাল</span><strong id="ckSub">৳০</strong></div>
-          <div style="display:flex;justify-content:space-between;color:var(--ink-secondary)"><span>ডেলিভারি চার্জ</span><strong id="ckShip">৳১৩০</strong></div>
+          <div style="display:flex;justify-content:space-between;color:var(--ink-secondary)"><span>ডেলিভারি চার্জ</span><strong id="ckShip">৳{{ number_format(config('commerce.outside_delivery', 13000) / 100, 2) }}</strong></div>
           <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1.5px solid var(--border);font-size:18px;font-weight:800">
             <span>সর্বমোট মূল্য</span><strong id="ckGrand" style="color:var(--brand-hover)">৳০</strong>
           </div>

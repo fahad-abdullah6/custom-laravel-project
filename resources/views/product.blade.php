@@ -188,7 +188,7 @@
   const qtyInput = document.getElementById('pdQty');
   const stage = document.getElementById('pdStage');
   const mainPhoto = document.getElementById('pd-main-photo');
-  let deliveryCharge = 70;
+  let deliveryCharge = @json(config('commerce.inside_delivery', 7000) / 100);
 
   // Gallery thumbnails & zoom
   document.querySelectorAll('.pd-thumb').forEach(btn => {
@@ -225,7 +225,7 @@
   document.querySelectorAll('[data-qo-area]').forEach(btn => {
     btn.addEventListener('click', () => {
       const val = btn.dataset.qoArea;
-      deliveryCharge = val === 'inside' ? 70 : 130;
+      deliveryCharge = val === 'inside' ? @json(config('commerce.inside_delivery', 7000) / 100) : @json(config('commerce.outside_delivery', 13000) / 100);
       document.querySelectorAll('[data-qo-area]').forEach(b => b.classList.toggle('selected', b.dataset.qoArea === val));
       document.querySelectorAll('[data-qo-area-input]').forEach(inp => inp.value = val);
       syncTotals();

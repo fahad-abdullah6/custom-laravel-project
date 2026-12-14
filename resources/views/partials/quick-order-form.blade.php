@@ -36,12 +36,12 @@
     <button type="button" class="qo-area-btn selected" data-qo-area="inside">
       <span class="qo-check">✓</span>
       <strong>ঢাকার ভেতরে</strong>
-      <span>৳৭০</span>
+      <span>৳{{ number_format(config('commerce.inside_delivery', 7000) / 100, 2) }}</span>
     </button>
     <button type="button" class="qo-area-btn" data-qo-area="outside">
       <span class="qo-check">✓</span>
       <strong>ঢাকার বাইরে</strong>
-      <span>৳১৩০</span>
+      <span>৳{{ number_format(config('commerce.outside_delivery', 13000) / 100, 2) }}</span>
     </button>
   </div>
 
