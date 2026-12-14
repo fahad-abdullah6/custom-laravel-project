@@ -11,7 +11,9 @@ Artisan::command('shop:owner {email}', function () {
     $data = Validator::make(['email' => $this->argument('email'), 'password' => $password], [
         'email' => 'required|email|unique:users,email', 'password' => 'required|min:12',
     ])->validate();
-    User::create($data + ['name' => 'Store owner']);
+    $owner = new User($data + ['name' => 'Store owner']);
+    $owner->role = 'owner';
+    $owner->save();
     $this->info('Owner created.');
 });
 
