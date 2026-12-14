@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/media/{filename}', [\App\Http\Controllers\MediaController::class, 'show'])->where('filename', '[a-zA-Z0-9.-]+');
 Route::get('/', [ShopController::class, 'index']);
 Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
 Route::get('/category/{category}', [ShopController::class, 'category'])->name('category');
@@ -30,7 +31,8 @@ Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(func
     Route::patch('/admin/staff/{id}', [\App\Http\Controllers\StaffController::class, 'save'])->whereNumber('id');
     Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
     Route::get('/admin/customers', [AdminCommerceController::class, 'customers']);
-    Route::get('/admin/media', [AdminCommerceController::class, 'productMedia']);
+    Route::get('/admin/media', [\App\Http\Controllers\MediaController::class, 'index']);
+    Route::post('/admin/media', [\App\Http\Controllers\MediaController::class, 'upload']);
     Route::get('/admin/checkouts/abandoned', [AdminCommerceController::class, 'abandonedCheckouts']);
     Route::get('/admin/orders/incomplete', [AdminCommerceController::class, 'incompleteOrders']);
     Route::get('/admin/pages', [PageController::class, 'index']);

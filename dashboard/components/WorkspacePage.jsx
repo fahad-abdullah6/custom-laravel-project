@@ -1,3 +1,4 @@
+import MediaLibrary from './MediaLibrary';
 import Staff from './Staff';
 import {useEffect, useState} from 'react';
 
@@ -82,6 +83,7 @@ function ResourceList({page}) {
 }
 
 export default function WorkspacePage({page,data}) {
+  if(page==='media')return <MediaLibrary csrf={data.csrf}/>;
   if(page==='staff')return <Staff csrf={data.csrf}/>;
   if(page==='design')return <iframe title="Storefront visual editor" src="/dashboard/editor/?slug=home&embedded=1"
     style={{width:'100%',height:'80vh',minHeight:580,border:'1px solid var(--line)',borderRadius:12,background:'white'}}/>;

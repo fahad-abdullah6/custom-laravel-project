@@ -1,3 +1,4 @@
+import ImageUpload from './ImageUpload';
 import ProductFields from './ProductFields';
 import {useEffect, useState} from 'react';
 
@@ -107,6 +108,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
       <label>Price (৳)<input name="price" type="number" step=".01" min=".01" required defaultValue={(editing.price_paisa / 100).toFixed(2)}/></label>
       <label>Sale price (৳)<input name="sale_price" type="number" step=".01" min=".01" defaultValue={editing.sale_price_paisa ? (editing.sale_price_paisa / 100).toFixed(2) : ""}/></label>
       <label>Stock<input name="stock" type="number" min="0" required defaultValue={editing.stock}/></label>
+      <ImageUpload csrf={csrf} onUploaded={(url,input)=>{input.closest('form').elements.image_url.value=url;}}/>
       <label>Main image URL<input name="image_url" type="url" defaultValue={editing.image_url || ''}/></label>
       <label>Description<textarea name="description" defaultValue={editing.description || ''}/></label>
       <label>Gallery image URLs<textarea name="gallery" defaultValue={JSON.parse(editing.gallery || '[]').join('\n')}/></label>

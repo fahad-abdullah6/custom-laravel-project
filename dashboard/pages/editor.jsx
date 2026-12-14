@@ -1,3 +1,4 @@
+import ImageUpload from '../components/ImageUpload';
 import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 
@@ -278,6 +279,7 @@ export default function Editor() {
                 </label>
 
                 </>}
+                {['hero','banner'].includes(current.type) && <ImageUpload csrf={csrf} onUploaded={url=>edit(selectedIdx,{image_url:url})}/>}
                 {['hero','banner'].includes(current.type) && <label>সেকশনের ছবি
                   <input aria-label="Section image URL" value={current.image_url || ''} placeholder="https://… অথবা /market/…"
                     onChange={e=>edit(selectedIdx,{image_url:e.target.value})} style={{display:'block',width:'95%',padding:8}}/>

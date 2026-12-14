@@ -1,3 +1,4 @@
+import ImageUpload from '../components/ImageUpload';
 import ProductFields from '../components/ProductFields';
 import WorkspacePage from '../components/WorkspacePage';
 import ProductCatalog from '../components/ProductCatalog';
@@ -75,7 +76,7 @@ export default function Dashboard() {
    <AdminOverview page={page} stats={data.stats} inventory={data.inventory} onNavigate={navigate} account={logout} notice={message&&<p role="status">{message}</p>}>
     {page==="inventory"&&<ProductCatalog onNavigate={navigate} csrf={data.csrf}/>}
     {page==="new"&&<section><form id="product-form" onSubmit={save}><h2>নতুন পণ্য</h2><label>নাম<input name="name" required maxLength="160"/></label>
-    <ProductFields/><label>Sale price (৳)<input name="sale_price" type="number" min=".01" step=".01"/></label><label>ক্যাটাগরি<input name="category" maxLength="80"/></label><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
+    <ProductFields/><label>Sale price (৳)<input name="sale_price" type="number" min=".01" step=".01"/></label><label>ক্যাটাগরি<input name="category" maxLength="80"/></label><ImageUpload csrf={data.csrf} onUploaded={(url,input)=>{input.closest('form').elements.image_url.value=url;}}/><label>পণ্যের ছবির HTTPS লিংক<input type="url" name="image_url" maxLength="2048"/></label><label>গ্যালারি · প্রতি লাইনে একটি HTTPS লিংক (সর্বোচ্চ ৬টি)<textarea name="gallery"/></label><label>বিবরণ<textarea name="description" maxLength="5000"/></label><label>দাম (৳)<input name="price" type="number" step=".01" min=".01" required/></label>
     <label>স্টক<input name="stock" type="number" min="0" required/></label>
     <label style={{display:'flex',alignItems:'center',gap:'10px',padding:'10px 12px',background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:'10px',cursor:'pointer',marginBottom:'14px'}}>
       <input type="checkbox" name="one_page_checkout" value="1" style={{width:'18px',height:'18px',accentColor:'var(--orange)'}}/>
