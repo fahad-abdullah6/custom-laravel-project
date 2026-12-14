@@ -27,6 +27,10 @@ Route::post('/login', [ShopController::class, 'login'])->middleware('throttle:5,
 Route::middleware('auth')->group(function () {
     Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
     Route::get('/admin/customers', [AdminCommerceController::class, 'customers']);
+    Route::get('/admin/orders', [AdminCommerceController::class, 'orders']);
+    Route::get('/admin/orders/{id}/invoice', [AdminCommerceController::class, 'invoice'])->whereNumber('id');
+    Route::get('/admin/customers/{phone}/detail', [AdminCommerceController::class, 'customerDetail']);
+    Route::patch('/admin/orders/{id}', [AdminCommerceController::class, 'updateOrder'])->whereNumber('id');
     Route::get('/admin/media', [AdminCommerceController::class, 'productMedia']);
     Route::get('/admin/checkouts/abandoned', [AdminCommerceController::class, 'abandonedCheckouts']);
     Route::get('/admin/orders/incomplete', [AdminCommerceController::class, 'incompleteOrders']);
@@ -50,4 +54,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/data', [ShopController::class, 'dashboard']);
     Route::post('/admin/products', [ShopController::class, 'createProduct']);
     Route::post('/logout', [ShopController::class, 'logout']);
+    Route::get('/admin/settings', [AdminCommerceController::class, 'settings']);
+    Route::post('/admin/settings', [AdminCommerceController::class, 'updateSettings']);
+    Route::post('/admin/settings/password', [AdminCommerceController::class, 'updatePassword']);
+    Route::get('/admin/settings', [AdminSettingsController::class, 'index']);
+    Route::post('/admin/settings/{key}', [AdminSettingsController::class, 'update']);
+    Route::get('/admin/settings/delivery', [AdminSettingsController::class, 'deliveryCharges']);
+    Route::post('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
+    Route::post('/admin/tracking/retry/{id}', [AdminCommerceController::class, 'trackingRetry']);
 });

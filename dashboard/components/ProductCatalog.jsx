@@ -6,7 +6,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({q:'', stock:'all', category:'', page:1});
+  const [filters, setFilters] = useState({q:'', stock:'all', category:'', publication:'', max_price:'', page:1});
   const [result, setResult] = useState(null);
   const [notice,setNotice] = useState('');
   const [error, setError] = useState('');
@@ -90,6 +90,7 @@ export default function ProductCatalog({onNavigate, csrf}) {
     {notice && <p role="status">{notice}</p>}
     <form className="ops-catalog-filters"  onSubmit={event => {event.preventDefault(); setFilters({...filters, q:search.trim(), page:1});}}>
       <input aria-label="পণ্য খুঁজুন" value={search} onChange={event => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন"/>
+      <input aria-label=" সর্বোচ্চ価格" type="number" step="any" min="0" value={filters.max_price || ''} onChange={event => setFilters({...filters, max_price:event.target.value || null, page:1})}/>
       <select aria-label="স্টকের অবস্থা" value={filters.stock} onChange={event => setFilters({...filters, stock:event.target.value, page:1})}>
         <option value="all">সব স্টক</option><option value="available">পর্যাপ্ত</option><option value="low">স্টক কম</option><option value="out">স্টক শেষ</option>
       </select>

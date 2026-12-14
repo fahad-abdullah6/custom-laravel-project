@@ -12,4 +12,6 @@ return [
     'meta_graph_version' => env('META_GRAPH_VERSION', 'v24.0'),
     'tiktok_pixel_id' => env('TIKTOK_PIXEL_ID'),
     'tiktok_access_token' => env('TIKTOK_EVENTS_TOKEN'),
+    'delivery_inside_paisa' => (int) env('DELIVERY_INSIDE_PAISA', 7000),
+    'delivery_outside_paisa' => (int) env('DELIVERY_OUTSIDE_PAISA', 13000),
 ];
