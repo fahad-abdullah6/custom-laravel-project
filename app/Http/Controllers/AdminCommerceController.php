@@ -110,9 +110,14 @@ class AdminCommerceController extends Controller
         if (array_key_exists('gallery', $data)) {
             $data['gallery'] = json_encode($data['gallery'], JSON_THROW_ON_ERROR);
         }
-        abort_unless(DB::table('products')->where('id', $id)->exists(), 404);
-        $data['updated_at'] = now();
-        DB::table('products')->where('id', $id)->update($data);
+        DB::transaction(function () use ($id, $data) {
+            $product = DB::table('products')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($product, 404);
+            DB::table('products')->where('id', $id)->update($data + ['updated_at' => now()]);
+            if (array_key_exists('stock', $data) && (int) $data['stock'] !== (int) $product->stock) {
+                \App\Services\StockHistory::record($id, (int) $data['stock'] - $product->stock, 'product_edit');
+            }
+        }, 3);
 
         return response()->json(DB::table('products')->where('id', $id)->first());
     }
