@@ -18,6 +18,8 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+    protected $attributes = ['active' => true, 'role' => 'viewer'];
+
     protected $fillable = [
         'name',
         'email',
