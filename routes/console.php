@@ -18,6 +18,7 @@ Artisan::command('shop:owner {email}', function () {
 });
 
 Artisan::command('tracking:send', function () {
+    \App\Services\StoreSettings::apply();
     app(PurchaseTracking::class)->sendPending();
     $this->info('Pending tracking events processed.');
 });

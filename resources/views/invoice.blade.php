@@ -23,6 +23,8 @@
       <tr><td>{{ $order->product_name }}</td><td>{{ $order->quantity }}</td><td>৳{{ number_format($order->unit_price_paisa * $order->quantity / 100, 2) }}</td></tr>
     @endforelse
   </tbody></table>
+  @if($order->discount_paisa)<div class="row"><span>Discount</span><span>−৳{{ number_format($order->discount_paisa / 100, 2) }}</span></div>@endif
+  @if($order->refunded_paisa)<div class="row"><span>Refunded</span><span>৳{{ number_format($order->refunded_paisa / 100, 2) }}</span></div>@endif
   <div class="row"><span>ডেলিভারি</span><span>৳{{ number_format(($order->delivery_charge_paisa ?? 0) / 100, 2) }}</span></div>
   <div class="row total"><span>মোট</span><span>৳{{ number_format((($order->subtotal_paisa ?? $order->unit_price_paisa * $order->quantity) + ($order->delivery_charge_paisa ?? 0)) / 100, 2) }}</span></div>
   <p>পেমেন্ট {{ $order->payment_status === 'paid' ? 'পরিশোধিত' : 'বাকি' }}</p>

@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && !$this->app->runningUnitTests()) {
+            return;
+        }
         if (\Illuminate\Support\Facades\Schema::hasTable('store_settings')) {
             \App\Services\StoreSettings::apply();
         }
