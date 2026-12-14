@@ -24,6 +24,7 @@ class SettingsController extends Controller
     public function save(Request $request)
     {
         $data = $request->validate([
+            'tracking_mode' => 'sometimes|required|in:demo,live',
             'product_layout' => 'sometimes|nullable|in:classic,wide,compact',
             'shop_layout' => 'sometimes|nullable|in:classic,wide,compact',
             'category_layout' => 'sometimes|nullable|in:classic,wide,compact',

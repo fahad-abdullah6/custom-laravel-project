@@ -47,6 +47,12 @@ class PurchaseTracking
                 continue;
             }
             try {
+                if (config('commerce.tracking_mode') === 'demo') {
+                    DB::table('tracking_events')->where('id', $event->id)->update([
+                        'status' => 'demo', 'last_error' => null, 'updated_at' => now(),
+                    ]);
+                    continue;
+                }
                 $order = DB::table('orders')->where('id', $event->order_id)->firstOrFail();
                 $response = $event->provider === 'meta'
                     ? $this->sendMeta($order, $event->event_id)
@@ -68,7 +74,7 @@ class PurchaseTracking
 
     private function configured(string $provider): bool
     {
-        return filled(config("commerce.{$provider}_pixel_id"))
+        return config('commerce.tracking_mode') === 'demo' || filled(config("commerce.{$provider}_pixel_id"))
             && filled(config("commerce.{$provider}_access_token"));
     }
 

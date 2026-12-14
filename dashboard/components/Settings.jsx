@@ -30,6 +30,7 @@ export default function Settings({csrf}) {
     <fieldset><legend>Store page layouts</legend>
       {['product','shop','category','cart','checkout'].map(page=><label key={page}>{page} layout<select name={page+'_layout'} defaultValue={data[page+'_layout'] || 'classic'}><option value="classic">Classic</option><option value="wide">Wide</option><option value="compact">Compact</option></select></label>)}
     </fieldset>
+    <label>Marketing event mode<select name="tracking_mode" defaultValue={data.tracking_mode || 'live'}><option value="demo">Demo — record local test events</option><option value="live">Live — send events to configured providers</option></select></label>
     <label>Payment environment<select name="ssl_host" defaultValue={data.ssl_host || 'sandbox.sslcommerz.com'}><option value="sandbox.sslcommerz.com">Sandbox</option><option value="securepay.sslcommerz.com">Live</option></select></label>
     <p>Delivery charges use paisa. 100 paisa = ৳1. Obtain sandbox credentials from the payment provider to test online payments.</p>
     <button disabled={busy}>Save settings</button>

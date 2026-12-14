@@ -8,6 +8,7 @@ class StoreSettings
 {
     public const SECRETS = ['ssl_password', 'courier_key', 'courier_secret', 'meta_access_token', 'tiktok_access_token'];
     public const MAP = [
+        'tracking_mode' => 'commerce.tracking_mode',
         'product_layout' => 'store.product_layout',
         'shop_layout' => 'store.shop_layout',
         'category_layout' => 'store.category_layout',

@@ -39,7 +39,7 @@
     @yield('body')
   </main>
   <script defer src="/storefront-ui.js"></script>
-  @if(config('commerce.meta_pixel_id'))
+  @if(config('commerce.tracking_mode') !== 'demo' && config('commerce.meta_pixel_id'))
     <script>
       !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
@@ -50,7 +50,7 @@
       fbq('track', 'PageView');
     </script>
   @endif
-  @if(config('commerce.tiktok_pixel_id'))
+  @if(config('commerce.tracking_mode') !== 'demo' && config('commerce.tiktok_pixel_id'))
     <script>
       window.ttq = window.ttq || [];
       ttq.methods = ['page','track'];

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'tracking_mode' => env('TRACKING_MODE', 'live'),
     'inside_delivery' => 7000,
     'outside_delivery' => 13000,
     'ssl_store' => env('SSLCOMMERZ_STORE_ID'),
