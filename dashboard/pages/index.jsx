@@ -1,3 +1,4 @@
+import Orders from '../components/Orders';
 import ImageUpload from '../components/ImageUpload';
 import ProductFields from '../components/ProductFields';
 import WorkspacePage from '../components/WorkspacePage';
@@ -83,6 +84,5 @@ export default function Dashboard() {
       <span><strong>Enable One Page Checkout</strong><br/><small style={{color:'#6b7280'}}>চালু থাকলে প্রোডাক্ট পেজের নিচে সরাসরি অর্ডার ফর্ম দেখাবে এবং “এখনই কিনুন” ক্লিকে স্ক্রল হবে</small></span>
     </label>
     <button disabled={busy}>প্রকাশ করুন</button></form></section>}
-    {page==="orders"&&<section id="admin-orders"><h2>অর্ডার</h2>{!data.orders.total && <p>এখনো অর্ডার আসেনি।</p>}{data.orders.data.map(o=><article key={o.id}><strong>#{o.id} · {o.product_name}</strong><p>{o.customer} · {o.phone}<br/>{o.address}</p><p>৳{(((o.subtotal_paisa ?? o.unit_price_paisa*o.quantity)+(o.delivery_charge_paisa ?? 0))/100).toFixed(2)} · {o.status} · {o.payment_status}</p><p>{o.tracking_code || o.booking_status}</p><a href={'/admin/orders/'+o.id+'/invoice'} target="_blank" rel="noreferrer">ইনভয়েস</a>{o.status==='pending' && <button disabled={busy} onClick={()=>updateOrder(o.id,'confirmed')}>নিশ্চিত করুন</button>}{o.status!=='cancelled' && o.payment_status!=='paid' && o.booking_status==='unbooked' && <button disabled={busy} onClick={()=>updateOrder(o.id,'cancelled')}>বাতিল করুন</button>}{o.status!=='cancelled' && o.booking_status==="unbooked" && (o.payment_method==="cod" || o.payment_status==="paid") && <form method="post" action={"/admin/orders/"+o.id+"/book"}><input type="hidden" name="_token" value={data.csrf}/><button>Steadfast বুক করুন</button></form>}</article>)}
-    {[['পূর্ববর্তী',-1],['পরবর্তী',1]].map(([label,step])=>{const page=data.orders.current_page+step;return page>=1 && page<=data.orders.last_page && <button key={step} onClick={()=>refresh(page).catch(e=>setMessage(e.message))}>{label}</button>})}</section>}<WorkspacePage key={page} page={page} data={data}/></AdminOverview></>;
+    {page==="orders"&&<Orders csrf={data.csrf} onChanged={()=>refresh(data.orders.current_page)}/>} <WorkspacePage key={page} page={page} data={data}/></AdminOverview></>;
 }

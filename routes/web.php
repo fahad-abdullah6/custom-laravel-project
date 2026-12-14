@@ -48,6 +48,13 @@ Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(func
     Route::get('/admin/products', [AdminCommerceController::class, 'products']);
     Route::get('/admin/products/{id}', [AdminCommerceController::class, 'product'])->whereNumber('id');
     Route::delete('/admin/products/{id}', [AdminCommerceController::class, 'deleteProduct'])->whereNumber('id');
+    Route::get('/admin/orders', [\App\Http\Controllers\OrderManagementController::class, 'index']);
+    Route::post('/admin/orders', [\App\Http\Controllers\OrderManagementController::class, 'manual']);
+    Route::post('/admin/orders/bulk', [\App\Http\Controllers\OrderManagementController::class, 'bulk']);
+    Route::get('/admin/orders/{id}', [\App\Http\Controllers\OrderManagementController::class, 'show'])->whereNumber('id');
+    Route::put('/admin/orders/{id}', [\App\Http\Controllers\OrderManagementController::class, 'save'])->whereNumber('id');
+    Route::post('/admin/orders/{id}/return', [\App\Http\Controllers\OrderManagementController::class, 'returned'])->whereNumber('id');
+    Route::post('/admin/orders/{id}/refund', [\App\Http\Controllers\OrderManagementController::class, 'refund'])->whereNumber('id');
     Route::patch('/admin/orders/{id}', [AdminCommerceController::class, 'updateOrder'])->whereNumber('id');
     Route::get('/admin/orders/{id}/invoice', [AdminCommerceController::class, 'invoice'])->whereNumber('id');
     Route::post('/admin/orders/{id}/book', [FulfilmentController::class, 'book'])->whereNumber('id');

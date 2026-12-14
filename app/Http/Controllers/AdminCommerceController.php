@@ -154,16 +154,21 @@ class AdminCommerceController extends Controller
 
     public function updateOrder(Request $request, int $id)
     {
-        $data = $request->validate(['status' => 'required|in:pending,confirmed,cancelled']);
+        $data = $request->validate(['status' => 'required|in:pending,confirmed,processing,shipped,delivered,cancelled']);
         $order = DB::transaction(function () use ($id, $data) {
             $order = DB::table('orders')->where('id', $id)->lockForUpdate()->first();
             abort_unless($order, 404);
             if ($order->status === $data['status']) {
                 return $order;
             }
-            if ($order->status === 'cancelled') {
+            if (in_array($order->status, ['cancelled', 'returned', 'delivered'], true)) {
                 throw ValidationException::withMessages(['status' => 'বাতিল অর্ডার পুনরায় চালু করা যাবে না।']);
             }
+            $allowed = [
+                'pending' => ['confirmed', 'cancelled'], 'confirmed' => ['processing', 'shipped', 'cancelled'],
+                'processing' => ['shipped', 'cancelled'], 'shipped' => ['delivered'],
+            ];
+            abort_unless(in_array($data['status'], $allowed[$order->status] ?? [], true), 422, 'Invalid order status transition.');
             if ($data['status'] === 'cancelled') {
                 if ($order->payment_status === 'paid' || $order->booking_status !== 'unbooked') {
                     throw ValidationException::withMessages(['status' => 'পেমেন্ট বা কুরিয়ার বুকিংয়ের পরে সরাসরি বাতিল করা যাবে না।']);
@@ -180,6 +185,7 @@ class AdminCommerceController extends Controller
                 }
             }
             DB::table('orders')->where('id', $id)->update(['status' => $data['status'], 'updated_at' => now()]);
+            OrderManagementController::log($id, 'status', $order->status.' → '.$data['status']);
 
             return DB::table('orders')->where('id', $id)->first();
         }, 3);
