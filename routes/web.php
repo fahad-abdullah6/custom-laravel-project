@@ -62,6 +62,7 @@ Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(func
     Route::post('/admin/orders/{id}/refund', [\App\Http\Controllers\OrderManagementController::class, 'refund'])->whereNumber('id');
     Route::patch('/admin/orders/{id}', [AdminCommerceController::class, 'updateOrder'])->whereNumber('id');
     Route::get('/admin/orders/{id}/invoice', [AdminCommerceController::class, 'invoice'])->whereNumber('id');
+    Route::post('/admin/orders/{id}/courier-status', [FulfilmentController::class, 'courierStatus'])->whereNumber('id');
     Route::post('/admin/orders/{id}/book', [FulfilmentController::class, 'book'])->whereNumber('id');
     Route::get('/admin/pages/{pageSlug}', [PageController::class, 'load']);
     Route::put('/admin/pages/{pageSlug}', [PageController::class, 'save']);

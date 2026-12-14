@@ -62,6 +62,30 @@ class FulfilmentController extends Controller
         return response('পেমেন্ট নিশ্চিত হয়েছে।');
     }
 
+    public function courierStatus(int $id)
+    {
+        abort_unless(config('commerce.courier_key') && config('commerce.courier_secret'), 422, 'Configure Steadfast credentials in Settings.');
+        $order = DB::table('orders')->where('id', $id)->firstOrFail();
+        try {
+            $response = Http::withHeaders(['Api-Key' => config('commerce.courier_key'), 'Secret-Key' => config('commerce.courier_secret')])
+                ->timeout(15)->get('https://portal.packzy.com/api/v1/status_by_invoice/ORD-'.$id);
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            return response()->json(['message' => 'Courier connection failed. Try checking again.'], 502);
+        }
+        $status = $response->json('delivery_status');
+        if ($response->successful() && $response->json('status') == 200 && is_string($status)) {
+            DB::table('orders')->where('id', $id)->update([
+                'booking_status' => 'booked', 'courier_status' => mb_substr($status, 0, 100), 'courier_error' => null, 'updated_at' => now(),
+            ]);
+            return response()->json(['message' => 'Courier status updated.']);
+        }
+        if ($response->status() === 404 && (int) $response->json('status') === 404 && $order->booking_status === 'pending_confirmation') {
+            DB::table('orders')->where('id', $id)->update(['booking_status' => 'unbooked', 'courier_error' => null, 'updated_at' => now()]);
+            return response()->json(['message' => 'Courier confirms no consignment. Booking can be retried.']);
+        }
+        return response()->json(['message' => 'Courier could not confirm the consignment. Check the merchant portal using invoice ORD-'.$id.'.'], 422);
+    }
+
     public function book(int $id)
     {
         abort_unless(config('commerce.courier_key') && config('commerce.courier_secret'), 503);
@@ -71,6 +95,7 @@ class FulfilmentController extends Controller
         $claimed = DB::table('orders')->where('id', $id)->where('booking_status', 'unbooked')
             ->update(['booking_status' => 'pending_confirmation', 'updated_at' => now()]);
         abort_unless($claimed, 409);
+        try {
         $result = Http::withHeaders(['Api-Key' => config('commerce.courier_key'), 'Secret-Key' => config('commerce.courier_secret')])
             ->timeout(15)->post('https://portal.packzy.com/api/v1/create_order', [
                 'invoice' => 'ORD-'.$id, 'recipient_name' => $order->customer, 'recipient_address' => $order->address,
@@ -79,9 +104,16 @@ class FulfilmentController extends Controller
                     ? (($order->subtotal_paisa ?? $order->unit_price_paisa * $order->quantity)
                         + ($order->delivery_charge_paisa ?? 0)) / 100 : 0,
             ]);
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            DB::table('orders')->where('id', $id)->update(['courier_error' => 'Connection interrupted. Check courier status before retrying.', 'updated_at' => now()]);
+            return back()->with('message', 'Courier response was interrupted. Use Check courier status to reconcile the booking.');
+        }
         $tracking = $result->json('consignment.tracking_code');
-        abort_unless($result->successful() && $result->json('status') == 200 && is_string($tracking) && $tracking !== '', 502);
-        DB::table('orders')->where('id', $id)->update(['booking_status' => 'booked', 'tracking_code' => $tracking, 'updated_at' => now()]);
+        if (!$result->successful() || $result->json('status') != 200 || !is_string($tracking) || $tracking === '') {
+            DB::table('orders')->where('id', $id)->update(['courier_error' => 'Provider response HTTP '.$result->status().'. Check courier status before retrying.', 'updated_at' => now()]);
+            return back()->with('message', 'Courier booking needs reconciliation. Use Check courier status.');
+        }
+        DB::table('orders')->where('id', $id)->update(['booking_status' => 'booked', 'tracking_code' => $tracking, 'courier_error' => null, 'updated_at' => now()]);
 
         return back();
     }

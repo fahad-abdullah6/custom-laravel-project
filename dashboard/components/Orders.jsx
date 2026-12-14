@@ -72,7 +72,9 @@ export default function Orders({csrf,onChanged}) {
     {result&&!result.data.length&&<p>No orders match these filters.</p>}
     {result&&<div><button disabled={filter.page===1} onClick={()=>setFilter({...filter,page:filter.page-1})}>Previous</button><span>Page {filter.page} of {result.last_page}</span><button disabled={filter.page>=result.last_page} onClick={()=>setFilter({...filter,page:filter.page+1})}>Next</button></div>}
     {order&&<section className="card" key={order.id}><h2>Order #{order.id}</h2><a href={'/admin/orders/'+order.id+'/invoice'} target="_blank" rel="noreferrer">Print invoice</a>
-      <p>{order.status} · {order.payment_method} · {order.payment_status} · Courier {order.booking_status} {order.tracking_code}</p>
+      <p>{order.status} · {order.payment_method} · {order.payment_status} · Courier {order.booking_status} {order.tracking_code} · {order.courier_status}</p>
+      {order.courier_error&&<p role="alert">{order.courier_error}</p>}
+      <button disabled={busy} onClick={()=>action('/admin/orders/'+order.id+'/courier-status','POST',{})}>Check courier status</button>
       {(detail.items.length?detail.items:[order]).map((item,index)=><p key={index}>{item.product_name} × {item.quantity} · {money(item.unit_price_paisa*item.quantity)}</p>)}
       <form onSubmit={event=>{event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget));action('/admin/orders/'+order.id,'PUT',{...values,discount_paisa:Math.round(Number(values.discount)*100),delivery_charge_paisa:Math.round(Number(values.delivery)*100)});}}>
         <label>Customer<input name="customer" defaultValue={order.customer} required/></label><label>Phone<input name="phone" defaultValue={order.phone} required/></label>
