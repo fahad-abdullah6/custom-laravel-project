@@ -186,6 +186,7 @@ class ShopController extends Controller
                 if (! $updated) {
                     throw ValidationException::withMessages(['items' => $product->name.'-এর পর্যাপ্ত স্টক নেই।']);
                 }
+                \App\Services\StockHistory::record($product->id, -$quantity, 'sale');
                 $items[] = ['product_id' => $product->id, 'product_name' => $product->name,
                     'unit_price_paisa' => $product->sale_price_paisa ?? $product->price_paisa, 'quantity' => $quantity];
                 $subtotal += ($product->sale_price_paisa ?? $product->price_paisa) * $quantity;
@@ -257,6 +258,7 @@ class ShopController extends Controller
             if (! $updated) {
                 throw ValidationException::withMessages(['quantity' => 'পর্যাপ্ত স্টক নেই।']);
             }
+            \App\Services\StockHistory::record($product->id, -$data['quantity'], 'sale');
             $reference = (string) Str::uuid();
             DB::table('orders')->insert($data + [
                 'reference' => $reference, 'product_id' => $product->id,

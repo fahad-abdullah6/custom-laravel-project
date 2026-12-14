@@ -1,3 +1,4 @@
+import Inventory from './Inventory';
 import MediaLibrary from './MediaLibrary';
 import Staff from './Staff';
 import {useEffect, useState} from 'react';
@@ -83,6 +84,7 @@ function ResourceList({page}) {
 }
 
 export default function WorkspacePage({page,data}) {
+  if(page==='stock')return <Inventory csrf={data.csrf}/>;
   if(page==='media')return <MediaLibrary csrf={data.csrf}/>;
   if(page==='staff')return <Staff csrf={data.csrf}/>;
   if(page==='design')return <iframe title="Storefront visual editor" src="/dashboard/editor/?slug=home&embedded=1"

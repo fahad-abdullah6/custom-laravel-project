@@ -166,9 +166,11 @@ class AdminCommerceController extends Controller
                 $items = DB::table('order_items')->where('order_id', $id)->get();
                 if ($items->isEmpty()) {
                     DB::table('products')->where('id', $order->product_id)->increment('stock', $order->quantity);
+                    \App\Services\StockHistory::record($order->product_id, $order->quantity, 'cancellation', 'Order #'.$id);
                 } else {
                     foreach ($items as $item) {
                         DB::table('products')->where('id', $item->product_id)->increment('stock', $item->quantity);
+                        \App\Services\StockHistory::record($item->product_id, $item->quantity, 'cancellation', 'Order #'.$id);
                     }
                 }
             }

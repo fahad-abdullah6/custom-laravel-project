@@ -6,7 +6,7 @@ import { Search, LayoutDashboard, ChartColumn, PackagePlus, Boxes, ShoppingBag, 
 
 const groups = [
  ['Overview', [[LayoutDashboard,'Dashboard','top'],[ChartColumn,'Analytics','analytics']]],
- ['Store',[[Boxes,'Products','inventory'],[ShoppingBag,'Orders','orders'],[Users,'Customers','customers']]],
+ ['Store',[[Boxes,'Products','inventory'],[Package,'Inventory','stock'],[ShoppingBag,'Orders','orders'],[Users,'Customers','customers']]],
  ['Growth',[[PanelsTopLeft,'Landing pages','editor'],[ScanLine,'Pixel & tracking','tracking'],[Shield,'Fraud guard','fraud']]],
  ['System',[[Settings,'Settings','settings']]],
  ['More',[[PackagePlus,'Add product','new'],[Paintbrush,'Storefront & design','design'],[BookOpen,'Facebook catalog','catalog'],[Mail,'Marketing & comms','marketing'],[Images,'Media manager','media'],[UserCog,'Staff & roles','staff']]]
