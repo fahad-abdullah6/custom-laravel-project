@@ -61,8 +61,8 @@
 
   <div class="qo-summary">
     <span>সর্বমোট (ডেলিভারি চার্জসহ)</span>
-    <strong data-qo-grand-txt>৳{{ number_format($unitPrice + 70, 2) }}</strong>
+    <strong data-qo-grand-txt>৳{{ number_format($unitPrice + config('commerce.inside_delivery', 7000) / 100, 2) }}</strong>
   </div>
 
-  <button type="submit" class="qo-submit">🔒 অর্ডার কনফার্ম করুন · <span data-qo-grand-txt>৳{{ number_format($unitPrice + 70, 2) }}</span></button>
+  <button type="submit" class="qo-submit">🔒 অর্ডার কনফার্ম করুন · <span data-qo-grand-txt>৳{{ number_format($unitPrice + config('commerce.inside_delivery', 7000) / 100, 2) }}</span></button>
 </form>

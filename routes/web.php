@@ -26,6 +26,8 @@ Route::post('/products/{slug}/order', [ShopController::class, 'order'])->middlew
 Route::view('/login', 'login')->name('login');
 Route::post('/login', [ShopController::class, 'login'])->middleware('throttle:5,1');
 Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(function () {
+    Route::get('/admin/settings', [\App\Http\Controllers\SettingsController::class, 'index']);
+    Route::put('/admin/settings', [\App\Http\Controllers\SettingsController::class, 'save']);
     Route::get('/admin/staff', [\App\Http\Controllers\StaffController::class, 'index']);
     Route::post('/admin/staff', [\App\Http\Controllers\StaffController::class, 'save']);
     Route::patch('/admin/staff/{id}', [\App\Http\Controllers\StaffController::class, 'save'])->whereNumber('id');

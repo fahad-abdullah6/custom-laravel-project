@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (\Illuminate\Support\Facades\Schema::hasTable('store_settings')) {
+            \App\Services\StoreSettings::apply();
+        }
     }
 }

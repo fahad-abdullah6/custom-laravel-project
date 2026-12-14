@@ -165,7 +165,7 @@ class ShopController extends Controller
         abort_if($online && (! config('commerce.ssl_store') || ! config('commerce.ssl_password')), 503);
 
         $area = $data['delivery_area'] ?? 'outside';
-        $deliveryChargePaisa = $area === 'inside' ? 7000 : 13000;
+        $deliveryChargePaisa = (int) config($area === 'inside' ? 'commerce.inside_delivery' : 'commerce.outside_delivery', $area === 'inside' ? 7000 : 13000);
 
         $lines = collect($data['items'])->groupBy('id')->map(fn ($items) => $items->sum('quantity'))->sortKeys();
         if ($lines->contains(fn ($quantity) => $quantity > 100)) {
@@ -244,8 +244,8 @@ class ShopController extends Controller
 
         $area = $data['delivery_area'] ?? null;
         $deliveryChargePaisa = match ($area) {
-            'inside' => 7000,
-            'outside' => 13000,
+            'inside' => (int) config('commerce.inside_delivery', 7000),
+            'outside' => (int) config('commerce.outside_delivery', 13000),
             default => 0,
         };
 

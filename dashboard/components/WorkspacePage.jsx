@@ -1,3 +1,4 @@
+import Settings from './Settings';
 import Inventory from './Inventory';
 import MediaLibrary from './MediaLibrary';
 import Staff from './Staff';
@@ -84,6 +85,7 @@ function ResourceList({page}) {
 }
 
 export default function WorkspacePage({page,data}) {
+  if(page==='settings')return <Settings csrf={data.csrf}/>;
   if(page==='stock')return <Inventory csrf={data.csrf}/>;
   if(page==='media')return <MediaLibrary csrf={data.csrf}/>;
   if(page==='staff')return <Staff csrf={data.csrf}/>;

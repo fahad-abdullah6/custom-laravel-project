@@ -8,7 +8,9 @@
           </div>
           <div class="nb-logo-text"><strong>{{ config('app.name') }}<span>.</span></strong><small>Living Store</small></div>
         </a>
-        <p>আধুনিক ঘরের আসবাব, আলোকসজ্জা ও লাইফস্টাইল পণ্যের বিশ্বস্ত অনলাইন স্টোর।</p>
+        <p>{{ config('store.description', 'আধুনিক ঘরের আসবাব, আলোকসজ্জা ও লাইফস্টাইল পণ্যের বিশ্বস্ত অনলাইন স্টোর।') }}</p>
+        @if(config('store.phone'))<p>{{ config('store.phone') }}</p>@endif
+        @if(config('store.address'))<p>{{ config('store.address') }}</p>@endif
         <div class="nb-footer-contact">
           <span>📍 সারা বাংলাদেশে হোম ডেলিভারি</span>
           <span>✓ ক্যাশ অন ডেলিভারি ও SSLCommerz সুবিধা</span>

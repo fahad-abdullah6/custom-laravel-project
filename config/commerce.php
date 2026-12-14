@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'inside_delivery' => 7000,
+    'outside_delivery' => 13000,
     'ssl_store' => env('SSLCOMMERZ_STORE_ID'),
     'ssl_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
     'ssl_host' => env('SSLCOMMERZ_LIVE', false) ? 'securepay.sslcommerz.com' : 'sandbox.sslcommerz.com',

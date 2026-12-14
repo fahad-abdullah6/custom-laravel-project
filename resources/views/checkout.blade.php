@@ -105,7 +105,7 @@
   const KEY = 'nibas.cart.v1';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const bdt = n => '৳' + Math.round(n).toLocaleString('bn-BD');
-  let shipCost = 130;
+  let shipCost = @json(config('commerce.outside_delivery', 13000) / 100);
 
   function render() {
     const items = read();
@@ -134,7 +134,7 @@
   document.querySelectorAll('[data-ck-area]').forEach(btn => {
     btn.addEventListener('click', () => {
       const v = btn.dataset.ckArea;
-      shipCost = v === 'inside' ? 70 : 130;
+      shipCost = v === 'inside' ? @json(config('commerce.inside_delivery', 7000) / 100) : @json(config('commerce.outside_delivery', 13000) / 100);
       document.getElementById('ckAreaInput').value = v;
       document.querySelectorAll('[data-ck-area]').forEach(b => {
         const active = b.dataset.ckArea === v;
