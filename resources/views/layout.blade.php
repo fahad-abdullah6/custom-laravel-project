@@ -11,9 +11,21 @@
   <link rel="stylesheet" href="/sections.css">
   <link rel="stylesheet" href="/market.css?v=121bebb">
   <link rel="stylesheet" href="/typography.css">
+  <link rel="stylesheet" href="/page-layouts.css">
   @stack('styles')
 </head>
-<body>
+@php
+  $layoutPage = match (true) {
+    request()->is('products/*') => 'product',
+    request()->is('category/*') => 'category',
+    request()->is('shop') => 'shop',
+    request()->is('cart') => 'cart',
+    request()->is('checkout') => 'checkout',
+    default => 'home',
+  };
+  $layoutStyle = config('store.'.$layoutPage.'_layout', 'classic') ?: 'classic';
+@endphp
+<body class="store-page-{{ $layoutPage }} store-layout-{{ $layoutStyle }}">
   <header><a href="/">{{ config('app.name') }}</a><a href="/admin">ড্যাশবোর্ড</a></header>
   <main>
     @if(session('message'))

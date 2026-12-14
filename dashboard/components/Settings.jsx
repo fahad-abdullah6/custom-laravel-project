@@ -27,6 +27,9 @@ export default function Settings({csrf}) {
     {groups.map(([title,fields])=><fieldset key={title}><legend>{title}</legend>{fields.map(([key,label,type='text'])=><label key={key}>{label}
       <input type={type} name={key} min={type==='number'?0:undefined} defaultValue={data[key]??''} autoComplete={type==='password'?'new-password':undefined} placeholder={type==='password'&&data.configured[key]?'Configured — leave blank to keep':''}/>
     </label>)}</fieldset>)}
+    <fieldset><legend>Store page layouts</legend>
+      {['product','shop','category','cart','checkout'].map(page=><label key={page}>{page} layout<select name={page+'_layout'} defaultValue={data[page+'_layout'] || 'classic'}><option value="classic">Classic</option><option value="wide">Wide</option><option value="compact">Compact</option></select></label>)}
+    </fieldset>
     <label>Payment environment<select name="ssl_host" defaultValue={data.ssl_host || 'sandbox.sslcommerz.com'}><option value="sandbox.sslcommerz.com">Sandbox</option><option value="securepay.sslcommerz.com">Live</option></select></label>
     <p>Delivery charges use paisa. 100 paisa = ৳1. Obtain sandbox credentials from the payment provider to test online payments.</p>
     <button disabled={busy}>Save settings</button>

@@ -24,6 +24,11 @@ class SettingsController extends Controller
     public function save(Request $request)
     {
         $data = $request->validate([
+            'product_layout' => 'sometimes|nullable|in:classic,wide,compact',
+            'shop_layout' => 'sometimes|nullable|in:classic,wide,compact',
+            'category_layout' => 'sometimes|nullable|in:classic,wide,compact',
+            'cart_layout' => 'sometimes|nullable|in:classic,wide,compact',
+            'checkout_layout' => 'sometimes|nullable|in:classic,wide,compact',
             'name' => 'required|string|max:120', 'phone' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:500', 'description' => 'nullable|string|max:1000',
             'inside_delivery' => 'required|integer|min:0|max:1000000',

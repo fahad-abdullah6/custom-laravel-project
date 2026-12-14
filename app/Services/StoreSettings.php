@@ -8,6 +8,11 @@ class StoreSettings
 {
     public const SECRETS = ['ssl_password', 'courier_key', 'courier_secret', 'meta_access_token', 'tiktok_access_token'];
     public const MAP = [
+        'product_layout' => 'store.product_layout',
+        'shop_layout' => 'store.shop_layout',
+        'category_layout' => 'store.category_layout',
+        'cart_layout' => 'store.cart_layout',
+        'checkout_layout' => 'store.checkout_layout',
         'name' => 'app.name', 'phone' => 'store.phone', 'address' => 'store.address',
         'description' => 'store.description', 'inside_delivery' => 'commerce.inside_delivery',
         'outside_delivery' => 'commerce.outside_delivery', 'repeat_order_window_minutes' => 'commerce.repeat_order_window_minutes',

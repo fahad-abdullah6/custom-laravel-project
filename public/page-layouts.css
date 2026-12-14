@@ -1,0 +1,20 @@
+@media (min-width: 900px) {
+  .store-layout-wide .nb-container {max-width:1500px}
+  .store-page-product.store-layout-wide .pdp-card {grid-template-columns:3fr 2fr}
+  .store-page-product.store-layout-compact .pdp-wrap {max-width:1000px}
+  .store-page-product.store-layout-compact .pdp-card {grid-template-columns:1fr 1fr;gap:24px;padding:24px}
+  .store-page-product.store-layout-compact .pd-stage {max-height:460px}
+  .store-page-shop.store-layout-wide .nb-product-grid,.store-page-category.store-layout-wide .nb-product-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .store-page-shop.store-layout-compact .nb-product-grid,.store-page-category.store-layout-compact .nb-product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .store-page-shop.store-layout-compact .nb-card,.store-page-category.store-layout-compact .nb-card {display:grid;grid-template-columns:120px 1fr;column-gap:16px}
+  .store-page-shop.store-layout-compact .nb-card-media,.store-page-category.store-layout-compact .nb-card-media {grid-row:1 / 6;aspect-ratio:1;min-height:120px}
+  .store-page-cart.store-layout-wide .nb-cart-layout {grid-template-columns:3fr 1fr}
+  .store-page-cart.store-layout-compact .nb-cart-layout {grid-template-columns:1fr;max-width:800px;margin:auto}
+  .store-page-checkout.store-layout-wide .nb-checkout-layout {grid-template-columns:1fr 1fr;gap:40px}
+  .store-page-checkout.store-layout-compact .nb-checkout-layout {grid-template-columns:1fr;max-width:740px;margin:auto}
+}
+.store-layout-compact .nb-card {box-shadow:none}
+@media (max-width: 600px) {
+  .store-layout-wide .nb-product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .store-layout-compact .nb-product-grid {grid-template-columns:1fr}
+}
