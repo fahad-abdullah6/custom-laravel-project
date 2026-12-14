@@ -230,6 +230,7 @@ class ShopController extends Controller
     public function order(Request $request, string $slug)
     {
         $data = $request->validate([
+            'landing_slug' => ['nullable','string','max:100','regex:/^[a-z0-9-]+$/','exists:pages,slug'],
             'quantity' => 'required|integer|min:1|max:100',
             'customer' => 'required|string|max:120',
             'phone' => 'required|regex:/^(?:\\+?88)?01[3-9][0-9]{8}$/',

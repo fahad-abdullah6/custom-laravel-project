@@ -9,6 +9,7 @@ const SECTION_TYPES = [
   { value: 'best-selling', label: 'Best Selling' },
   { value: 'all-products', label: 'All Products' },
   { value: 'banner', label: 'Promo Banner' },
+  { value: 'order-form', label: 'Order form' },
   { value: 'faq', label: 'FAQ' },
   { value: 'testimonial', label: 'Customer Review' },
 ];
@@ -29,6 +30,8 @@ const empty = { title: '', sections: [] };
 export default function Editor() {
   const [slug, setSlug] = useState('home');
   const [page, setPage] = useState(empty);
+  const [productOptions,setProductOptions] = useState([]);
+  const [productQuery,setProductQuery] = useState('');
   const [categories, setCategories] = useState([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [device, setDevice] = useState('desktop');
@@ -105,7 +108,7 @@ export default function Editor() {
       if (!response.ok) throw new Error('পেজ খোলা যায়নি।');
       const json = await response.json();
       setCategories(json.available_categories || []);
-      const loaded = { title: json.title || (key === 'home' ? 'হোমপেজ' : key), sections: json.sections || [] };
+      const loaded = { title: json.title || (key === 'home' ? 'হোমপেজ' : key), sections: json.sections || [], meta_pixel_id:json.meta_pixel_id || '', tiktok_pixel_id:json.tiktok_pixel_id || '' };
       setPage(loaded);
       setSavedPage(JSON.stringify(loaded));
       setHasDraft(json.saved);
@@ -130,6 +133,13 @@ export default function Editor() {
     }).catch(e => setFeedback(e.message));
   }, []);
 
+  useEffect(()=>{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>fetch('/admin/products?'+new URLSearchParams({q:productQuery,publication:'published'}),{headers:{Accept:'application/json'},signal:controller.signal})
+      .then(async response=>{if(!response.ok)throw Error('Products could not be loaded.');return response.json();})
+      .then(data=>setProductOptions(data.products.data)).catch(error=>{if(!controller.signal.aborted)setFeedback(error.message);}),250);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  },[productQuery]);
   function update(sections) { setFeedback(''); setPage({ ...page, sections }); }
   function edit(i, values) { update(page.sections.map((section, j) => i === j ? { ...section, ...values } : section)); }
   function move(from, to) {
@@ -215,6 +225,11 @@ export default function Editor() {
               </label>
             </div>
 
+            <details><summary>Page tracking</summary>
+              <label>Facebook Pixel ID<input value={page.meta_pixel_id || ''} onChange={event=>setPage({...page,meta_pixel_id:event.target.value})}/></label>
+              <label>TikTok Pixel ID<input value={page.tiktok_pixel_id || ''} onChange={event=>setPage({...page,tiktok_pixel_id:event.target.value})}/></label>
+              <p>Leave blank to use store tracking settings.</p>
+            </details>
             {/* Section Stack */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -249,6 +264,14 @@ export default function Editor() {
                   </select>
                 </label>
 
+                {['featured','best-selling','all-products','order-form'].includes(current.type) && <fieldset><legend>Section products</legend>
+                  <input aria-label="Find section products" placeholder="Search products" value={productQuery} onChange={event=>setProductQuery(event.target.value)}/>
+                  <p>{(current.product_ids || []).length} selected. Empty selection uses the catalog.</p>
+                  <button type="button" onClick={()=>edit(selectedIdx,{product_ids:[]})}>Clear selection</button>
+                  {productOptions.map(product=><label key={product.id} style={{display:'block'}}>
+                    <input type="checkbox" checked={(current.product_ids || []).includes(product.id)} onChange={event=>edit(selectedIdx,{product_ids:event.target.checked?[...(current.product_ids || []),product.id]:(current.product_ids || []).filter(id=>id!==product.id)})}/>{product.name}
+                  </label>)}
+                </fieldset>}
                 <div style={{display:'grid',gap:8}}>
                   <label>Section background <input type="color" value={current.background || '#ffffff'} onChange={e=>edit(selectedIdx,{background:e.target.value})}/></label>
                   <label>Section padding (px) <input type="number" min="0" max="96" placeholder="Theme default" value={current.padding ?? ''} onChange={e=>edit(selectedIdx,{padding:e.target.value === '' ? null : Number(e.target.value)})}/></label>
@@ -272,7 +295,7 @@ export default function Editor() {
                   <input value={current.heading} onChange={e => edit(selectedIdx, { heading: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
                 </label>
 
-                {['hero','banner','faq','testimonial'].includes(current.type) && <>
+                {['hero','banner','faq','testimonial','order-form'].includes(current.type) && <>
                 <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
                   সাবটাইটেল / লেখা
                   <textarea rows={2} value={current.body || ''} onChange={e => edit(selectedIdx, { body: e.target.value })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
@@ -315,7 +338,7 @@ export default function Editor() {
                     বাটন টেক্সট
                     <input value={current.cta_label || ''} onChange={e => edit(selectedIdx, { cta_label: e.target.value })} placeholder="সব দেখুন" style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
                   </label>
-                  {['featured','all-products','best-selling'].includes(current.type) && <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
+                  {['featured','all-products','best-selling','order-form'].includes(current.type) && <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 700, color: '#4b5563' }}>
                     প্রোডাক্ট সংখ্যা
                     <input type="number" min={1} max={20} value={current.limit || 4} onChange={e => edit(selectedIdx, { limit: Number(e.target.value) || 4 })} style={{ padding: '9px 11px', borderRadius: 9, border: '1.5px solid #d1d5db', fontSize: 13.5 }} />
                   </label>}

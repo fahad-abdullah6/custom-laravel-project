@@ -47,8 +47,8 @@ class PageController extends Controller
         return $request->validate([
             'title' => 'required|string|max:180',
             'sections' => 'present|array|max:100',
-            'sections.*' => 'array:type,variant,heading,body,hidden,link_url,cta_label,limit,image_url,background,padding',
-            'sections.*.type' => ['required', Rule::in(['hero', 'categories', 'featured', 'best-selling', 'all-products', 'banner', 'faq', 'testimonial'])],
+            'sections.*' => 'array:type,variant,heading,body,hidden,link_url,cta_label,limit,image_url,background,padding,product_ids',
+            'sections.*.type' => ['required', Rule::in(['hero', 'categories', 'featured', 'best-selling', 'all-products', 'banner', 'faq', 'testimonial', 'order-form'])],
             'sections.*.variant' => 'required|integer|between:1,5',
             'sections.*.heading' => 'required|string|max:180',
             'sections.*.body' => 'nullable|string|max:5000',
@@ -59,6 +59,10 @@ class PageController extends Controller
             'sections.*.image_url' => ['nullable', 'string', 'max:2048', 'regex:~^(?:/(?!/)|https://)[^\\\\\s]*$~i'],
             'sections.*.background' => ['nullable','regex:/^#[0-9a-f]{6}$/i'],
             'sections.*.padding' => 'nullable|integer|between:0,96',
+            'sections.*.product_ids' => 'sometimes|array|max:20',
+            'sections.*.product_ids.*' => 'integer|distinct|exists:products,id',
+            'meta_pixel_id' => 'nullable|regex:/^[0-9]+$/|max:80',
+            'tiktok_pixel_id' => 'nullable|alpha_num|max:80',
             'publish' => 'required|boolean',
         ]);
     }
@@ -66,7 +70,7 @@ class PageController extends Controller
     public function save(Request $request, string $slug)
     {
         $data = $this->pageData($request);
-        $json = json_encode(['managed_layout' => true, 'title' => $data['title'], 'sections' => $data['sections']], JSON_THROW_ON_ERROR);
+        $json = json_encode(['meta_pixel_id' => $data['meta_pixel_id'] ?? null, 'tiktok_pixel_id' => $data['tiktok_pixel_id'] ?? null, 'managed_layout' => true, 'title' => $data['title'], 'sections' => $data['sections']], JSON_THROW_ON_ERROR);
         $values = ['slug' => $slug, 'draft' => $json, 'created_at' => now(), 'updated_at' => now()];
         $fields = ['draft', 'updated_at'];
         if ($data['publish']) {
@@ -95,12 +99,22 @@ class PageController extends Controller
 
     private function renderPage(object $page, string $slug, bool $preview)
     {
+        if (!$preview) {
+            foreach (['meta_pixel_id', 'tiktok_pixel_id'] as $pixel) {
+                if (!empty($page->$pixel)) {
+                    config(['commerce.'.$pixel => $page->$pixel]);
+                }
+            }
+        }
+        $selectedIds = collect($page->sections)->flatMap(fn ($section) => $section->product_ids ?? [])->unique()->values();
+        $selectedProducts = DB::table('products')->where('publication', 'published')->whereIn('id', $selectedIds)->get();
         $sales = DB::table('orders')->selectRaw('product_id, SUM(quantity) as units')
             ->where('status', '!=', 'cancelled')->groupBy('product_id');
 
         return response()->view('page', [
             'page' => $page,
             'slug' => $slug,
+            'selectedProducts' => $selectedProducts,
             'products' => DB::table('products')->where('products.publication', 'published')->latest('id')->limit(20)->get(),
             'categories' => DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'categoryImages' => DB::table('products')->where('products.publication', 'published')->whereNotNull('category')->whereNotNull('image_url')
