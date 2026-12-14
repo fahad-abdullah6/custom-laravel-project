@@ -7,6 +7,7 @@ use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/media/{filename}', [\App\Http\Controllers\MediaController::class, 'show'])->where('filename', '[a-zA-Z0-9.-]+');
+Route::get('/feeds/products.xml', [\App\Http\Controllers\MarketingController::class, 'feed']);
 Route::get('/', [ShopController::class, 'index']);
 Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
 Route::get('/category/{category}', [ShopController::class, 'category'])->name('category');
@@ -33,6 +34,8 @@ Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(func
     Route::patch('/admin/staff/{id}', [\App\Http\Controllers\StaffController::class, 'save'])->whereNumber('id');
     Route::get('/admin/inventory/{id}/history', [\App\Http\Controllers\InventoryController::class, 'history'])->whereNumber('id');
     Route::post('/admin/inventory/{id}/adjust', [\App\Http\Controllers\InventoryController::class, 'adjust'])->whereNumber('id');
+    Route::get('/admin/marketing', [\App\Http\Controllers\MarketingController::class, 'overview']);
+    Route::post('/admin/tracking/events/{id}/retry', [\App\Http\Controllers\MarketingController::class, 'retry'])->whereNumber('id');
     Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
     Route::get('/admin/customer', [\App\Http\Controllers\ReportsController::class, 'customer']);
     Route::get('/admin/reports', [\App\Http\Controllers\ReportsController::class, 'sales']);

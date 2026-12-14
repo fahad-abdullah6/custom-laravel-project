@@ -1,3 +1,4 @@
+import Marketing from './Marketing';
 import Customers from './Customers';
 import Reports from './Reports';
 import Settings from './Settings';
@@ -87,6 +88,7 @@ function ResourceList({page}) {
 }
 
 export default function WorkspacePage({page,data}) {
+  if(['catalog','marketing','tracking'].includes(page))return <Marketing csrf={data.csrf} page={page}/>;
   if(page==='customers')return <Customers/>;
   if(page==='reports')return <Reports/>;
   if(page==='settings')return <Settings csrf={data.csrf}/>;
