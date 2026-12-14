@@ -34,6 +34,8 @@ Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(func
     Route::get('/admin/inventory/{id}/history', [\App\Http\Controllers\InventoryController::class, 'history'])->whereNumber('id');
     Route::post('/admin/inventory/{id}/adjust', [\App\Http\Controllers\InventoryController::class, 'adjust'])->whereNumber('id');
     Route::get('/admin/tracking/events', [AdminCommerceController::class, 'trackingEvents']);
+    Route::get('/admin/customer', [\App\Http\Controllers\ReportsController::class, 'customer']);
+    Route::get('/admin/reports', [\App\Http\Controllers\ReportsController::class, 'sales']);
     Route::get('/admin/customers', [AdminCommerceController::class, 'customers']);
     Route::get('/admin/media', [\App\Http\Controllers\MediaController::class, 'index']);
     Route::post('/admin/media', [\App\Http\Controllers\MediaController::class, 'upload']);

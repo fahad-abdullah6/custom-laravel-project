@@ -1,3 +1,5 @@
+import Customers from './Customers';
+import Reports from './Reports';
 import Settings from './Settings';
 import Inventory from './Inventory';
 import MediaLibrary from './MediaLibrary';
@@ -85,6 +87,8 @@ function ResourceList({page}) {
 }
 
 export default function WorkspacePage({page,data}) {
+  if(page==='customers')return <Customers/>;
+  if(page==='reports')return <Reports/>;
   if(page==='settings')return <Settings csrf={data.csrf}/>;
   if(page==='stock')return <Inventory csrf={data.csrf}/>;
   if(page==='media')return <MediaLibrary csrf={data.csrf}/>;

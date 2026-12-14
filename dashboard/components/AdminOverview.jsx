@@ -5,7 +5,7 @@ import React, {useEffect, useState} from 'react';
 import { Search, LayoutDashboard, ChartColumn, PackagePlus, Boxes, ShoppingBag, Users, PanelsTopLeft, Paintbrush, ScanLine, BookOpen, Mail, Images, Shield, UserCog, Settings, Wallet, ClipboardList, Package, TriangleAlert, CircleCheck, Clock, Truck, CircleX, ArrowUpRight, Menu } from 'lucide-react';
 
 const groups = [
- ['Overview', [[LayoutDashboard,'Dashboard','top'],[ChartColumn,'Analytics','analytics']]],
+ ['Overview', [[LayoutDashboard,'Dashboard','top'],[ChartColumn,'Analytics','analytics'],[ClipboardList,'Reports','reports']]],
  ['Store',[[Boxes,'Products','inventory'],[Package,'Inventory','stock'],[ShoppingBag,'Orders','orders'],[Users,'Customers','customers']]],
  ['Growth',[[PanelsTopLeft,'Landing pages','editor'],[ScanLine,'Pixel & tracking','tracking'],[Shield,'Fraud guard','fraud']]],
  ['System',[[Settings,'Settings','settings']]],
